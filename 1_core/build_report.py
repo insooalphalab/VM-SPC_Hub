@@ -1530,7 +1530,7 @@ def _html_money_map(r: dict) -> list[str]:
     P.append(f'<div class="sum">평소(직전 20일)의 2배 이상 거래대금이 붙은 종목 — 이틀 연속 <b>{c.get("①", 0)}</b>'
              f' · 한 주(5일 중 3일) <b>{c.get("②", 0)}</b> · 한 달(20일 중 5일) <b>{c.get("③", 0)}</b>개'
              f' <span class="sub">(대상 {m.get("n_universe")}종목 · 코스닥 비중 이틀 {ks.get("①", 0)} · 한 주 {ks.get("②", 0)})</span><br>'
-             '돈이 붙었다는 표시일 뿐 오를지는 모름 — 걸린 종목은 대개 이미 오른 뒤이고, 1위 · 무더기 급등 테마의 다음 날 추격은 조금 불리했던 기록.</div>')
+             '돈이 붙은 곳을 보여 주는 지도일 뿐 — 몰림 · 끊김 모두 이후 수익과 관계없었음(9.357). 걸린 종목은 대개 이미 오른 뒤.</div>')
     seg = m.get("segments") or []
     if seg:
         hot = [s for s in seg if s["x5"] >= 1.1]
