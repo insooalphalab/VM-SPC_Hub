@@ -29,7 +29,7 @@
 
 | 파일 | 하는 일 | 실행 |
 |---|---|---|
-| `export_exchange.py` | Core `results\scenario\*.json` · 일봉을 읽어 `summary_pm.json · .md` · `candidates.json` · `holdings.json` · `themes.json` + `latest.json` | hub_pm (16:00 단계 끝) |
+| `export_exchange.py` | Core `results\scenario\*.json` · 일봉을 읽어 `summary_pm.json · .md` · `candidates.json` · `holdings.json` · `themes.json` · `money_map.json` + `latest.json` | hub_pm (16:00 단계 끝) |
 | `themes.py` | 바스켓 39개 → 테마 22개 하루 강도 · 지속 | export가 import (1_core signal_log · 3_us · 5_news도 이름 · 키워드를 씀) |
 | `theme_map.py` → `theme_map.json` | 상관으로 묶은 상위군 소속표 | hub_month 분기 말 |
 | `theme_flow.py` | `themes.json` `flow`(거래대금 가중 등락 · 몫 · 시총 층 · 히트맵) | export가 import |
@@ -40,6 +40,7 @@
 | `vkospi.py` | `..\exchange\2_kr_market\vkospi.csv`(2003 – 누적) | hub_pm |
 | `futures_investor.py` | 코스피200 선물 투자자별 순매수(그날 값) → `data\futures_investor.csv`(2026-10-21 – 누적) | hub_pm (15:50 뒤만) |
 | `futures_krx_import.py` | KRX에서 받은 선물 투자자별 CSV(EUC-KR)를 `data\futures_investor.csv`에 합침(2015 – ) | 손으로, 파일 받을 때 |
+| `money_map.py` | 거래대금 지도(평소 2배 이상 · 이틀 · 한 주 · 한 달 · 시장 · 규모 · 묶음) → `money_map.json` | export가 import |
 | `retail_etf.py` | `data\retail_etf\{code}.csv` · `shares.csv` | hub_pm |
 
 ## 입력 · 출력

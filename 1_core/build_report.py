@@ -183,6 +183,7 @@ def build(target: str, slot: str, weekend: bool = False, send: str | None = None
         out["flows"] = fl["text"] if fl else ""
     # 테마 흐름(참고) — 가격은 2 국내 themes.json, 뉴스 언급은 5 뉴스 theme_news
     out["themes"] = (_side(kr, "themes.json") or {}) if kr else {}
+    out["money_map"] = (_side(kr, "money_map.json") or {}) if kr else {}       # 거래대금 지도(2026-11-30)
     out["theme_news"] = {x["theme"]: x for x in ((nw["_items"].get("theme_news") or {}).get("value") or [])} if nw else {}
 
     # 3. 참고
@@ -1067,6 +1068,16 @@ def _tg_kr_themes(r: dict) -> str:
     return f"· 강세 {_names(gs[:2])} / 약세 {_names(gs[::-1][:2])}" if gs else ""
 
 
+def _tg_money_map(r: dict) -> str:
+    """텔레그램 — 단어만: 대금이 평소보다 붙은 시장 · 규모와 묶음(숫자 없음)."""
+    m = r.get("money_map") or {}
+    segs = [s["seg"] for s in sorted(m.get("segments") or [], key=lambda s: -s["x5"]) if s["x5"] >= 1.1][:2]
+    gs = [g["name"] for g in (m.get("groups") or []) if g["l1"] + g["l2"] >= 2][:3]
+    if not segs and not gs:
+        return ""
+    return "· 대금 몰림: " + " / ".join(x for x in (" · ".join(segs), " · ".join(gs)) if x)
+
+
 def _tg_news(r: dict) -> str:
     nw = next((x for x in r["ref"] if x["k"] == "뉴스"), None)
     iss = [i["issue"] for i in (nw or {}).get("issues", [])[:2] if i.get("issue")]
@@ -1170,7 +1181,7 @@ def telegram_text(r: dict) -> str:
     fl = [f"{h['name']}({k})" for h in r.get("holdings", []) + r.get("watch", []) if (k := _flow_kind(h, r["date"]))]
     if fl:
         L.append("· 수급 주의 " + " · ".join(fl))
-    L += ["", "■ 흐름"] + [x for x in (_tg_kr_themes(r), _tg_news(r)) if x]
+    L += ["", "■ 흐름"] + [x for x in (_tg_kr_themes(r), _tg_money_map(r), _tg_news(r)) if x]
     sig = _tg_signals(r)
     if sig:
         L += ["", "■ 신호"] + sig
@@ -1506,6 +1517,54 @@ def _html_theme_flow(r: dict, heading: str) -> list[str]:
     return P
 
 
+# 거래대금 지도(2026-11-30 사용자 — 외부 "머니맵" 관점을 우리 데이터로) — 2_kr money_map.json. 돈이 붙은 곳만, 방향 판단 없음.
+def _html_money_map(r: dict) -> list[str]:
+    m = r.get("money_map") or {}
+    P = ["<h2>돈이 붙은 곳 — 거래대금 지도</h2>"]
+    if not m.get("cells") and not m.get("segments"):
+        if m.get("note"):
+            P.append(f'<div class="card ref"><span class="muted">거래대금 지도 자료 없음 — {_e(m["note"])}</span></div>')
+        return P if m.get("note") else []
+    c, ks = m.get("count", {}), m.get("kosdaq_share", {})
+    P.append('<div class="card ref tf">')
+    P.append(f'<div class="sum">평소(직전 20일)의 2배 이상 거래대금이 붙은 종목 — 이틀 연속 <b>{c.get("①", 0)}</b>'
+             f' · 한 주(5일 중 3일) <b>{c.get("②", 0)}</b> · 한 달(20일 중 5일) <b>{c.get("③", 0)}</b>개'
+             f' <span class="sub">(대상 {m.get("n_universe")}종목 · 코스닥 비중 이틀 {ks.get("①", 0)} · 한 주 {ks.get("②", 0)})</span><br>'
+             '돈이 붙었다는 표시일 뿐 오를지는 모름 — 걸린 종목은 대개 이미 오른 뒤이고, 1위 · 무더기 급등 테마의 다음 날 추격은 조금 불리했던 기록.</div>')
+    seg = m.get("segments") or []
+    if seg:
+        hot = [s for s in seg if s["x5"] >= 1.1]
+        if hot:
+            P.append('<p style="margin:4px 0">대금이 평소보다 늘어난 곳: ' + " · ".join(
+                f'<b>{_e(s["seg"])}</b>({s["x5"]:.2f}배, 비중 {s["share20"]:.1f} → {s["share5"]:.1f}%)' for s in hot) + "</p>")
+        P.append("<table><tr><th>시장 · 규모</th><th>5일 대금 ÷ 직전 20일</th><th>대금 비중</th><th>이틀</th><th>한 주</th><th>한 달</th></tr>")
+        for s in seg:
+            P.append(f'<tr><td>{_e(s["seg"])} <span class="sub">{s["n"]}</span></td><td>{s["x5"]:.2f}배</td>'
+                     f'<td>{s["share20"]:.1f} → {s["share5"]:.1f}%</td><td>{s["l1"]}</td><td>{s["l2"]}</td><td>{s["l3"]}</td></tr>')
+        P.append("</table>")
+    gs = m.get("groups") or []
+    if gs:
+        P.append('<p class="sub" style="margin:8px 0 2px">묶음(테마 · 업종)별 걸린 종목 — 시가총액 큰 순</p>'
+                 "<table><tr><th>묶음</th><th>이틀</th><th>한 주</th><th>한 달</th><th>걸린 비율</th><th>종목</th></tr>")
+        for g in gs[:10]:
+            P.append(f'<tr><td>{_e(g["name"])}</td><td>{g["l1"]}</td><td>{g["l2"]}</td><td>{g["l3"]}</td>'
+                     f'<td>{g["pct"]}% <span class="sub">({g["any"]}/{g["n"]})</span></td><td class="sub">{_e(" · ".join(g["names"][:5]))}</td></tr>')
+        P.append("</table>")
+    for cl in m.get("cells") or []:
+        names = " · ".join(f'{_e(x["name"])}<span class="sub">({x["r_t"]:.1f}배)</span>' for x in cl["stocks"][:8])
+        more = f' <span class="sub">외 {cl["n"] - 8}</span>' if cl["n"] > 8 else ""
+        P.append(f'<div class="g"><div class="gh"><b>{_e(cl["cell"])}</b> {cl["n"]}개'
+                 f'<span class="sub">5일 수익 중간값 {cl["ret5_med"]:+.1f}% · 20일 {cl["ret20_med"]:+.1f}%</span></div>'
+                 f'<div class="gd">{names}{more}</div></div>')
+    if m.get("cut"):
+        P.append('<p class="sub" style="margin:6px 0 0">어제까지 이틀 이상 붙었다가 오늘 끊긴 종목: '
+                 + " · ".join(f'{_e(x["name"])}({x["r_t"]:.1f}배)' for x in m["cut"]) + "</p>")
+    P.append(f'<p class="sub">{_e(_md(m.get("date", "")))} 종가 · 거래대금 = 종가 × 거래량 · 평소 대금 10억 이상만 · '
+             '이틀 = 그날 직전 20일 평균 대비(날마다 밀림), 한 주 · 한 달 = 창 시작 전 20일 평균 대비(고정) · '
+             '규모 = 시장별 시가총액 순위(코스피 1 – 100 · 101 – 300, 코스닥 1 – 100 · 101 – 400) · 범위는 코스피 상위 400 · 코스닥 상위 200 중심이라 코스닥 소형은 거의 없음.</p></div>')
+    return P
+
+
 # 검증 번호(9.xxx) — 값(+9.8 · 9.11% · 0.9배)과 구분: 앞에 숫자 · 부호 · 점 없음, 뒤에 숫자 · % · σ · 배 없음
 _REF = r"(?<![\d+\-−.,])9\.\d{1,3}(?:\s*[A-Z]\d|\s*[①-⑩])?(?![\d%.σ배])"
 _TRIM = [re.compile(p) for p in (r"\s*\([^()<>]*" + _REF + r"[^()<>]*\)", r"\s*[—–]\s*" + _REF + r"(?:\s*·\s*" + _REF + r")*",
@@ -1653,6 +1712,7 @@ def render_html(r: dict, tg: str) -> str:
         P += _html_charts(r)
         P += _html_themes(r, "테마 흐름")
         P += _html_theme_flow(r, "테마 돈의 흐름")
+        P += _html_money_map(r)
         P += _html_ref(r, "자세히 — 해외 · 매크로 · 뉴스")
 
     # 칸 번호(2026-10-11 사용자: "순번이 있어야") — 위에서부터 1, 2, 3 …, 접힌 칸은 맨 아래 근거

@@ -110,6 +110,17 @@ def main() -> int:
             problems.append(f"theme_flow: {tm['flow'].get('note')}")
     except Exception as ex:
         problems.append(f"theme_flow 실패: {ex}")
+    # 거래대금 지도 — 평소 2배 이상 붙은 종목을 이틀 · 한 주 · 한 달로(money_map.py, 2026-11-30 사용자). 방향 판단 없음
+    import money_map as mm
+    try:
+        mmap = mm.compute(day)
+        if "note" in mmap:
+            problems.append(f"money_map: {mmap['note']}")
+        mm_txt = (f"평소 2배 이상 거래대금 — 이틀 {mmap['count']['①']} · 한 주 {mmap['count']['②']} · 한 달 {mmap['count']['③']}개(대상 {mmap['n_universe']})"
+                  if "count" in mmap else mmap.get("note", ""))
+    except Exception as ex:
+        mmap, mm_txt = {"date": day, "note": f"실패: {ex}"}, ""
+        problems.append(f"money_map 실패: {ex}")
 
     notes = ["판정 = VM-SPC_Core 16:30 파이프라인 결과", "flows 단위 억 원(순매수)"]
     summary = {
@@ -137,6 +148,8 @@ def main() -> int:
              "grade": "참고", "ref": "9.15", "link": ""},
             {"key": "themes", "title": "테마 흐름(평균 등락 · 지속)", "text": theme_txt, "value": "themes.json",
              "grade": "참고", "ref": "", "link": ""},
+            {"key": "money_map", "title": "거래대금 지도(평소 2배 이상 · 이틀 · 한 주 · 한 달)", "text": mm_txt, "value": "money_map.json",
+             "grade": "참고", "ref": "", "link": ""},
         ],
         "notes": "; ".join(notes + problems),
     }
@@ -149,6 +162,7 @@ def main() -> int:
                              "candidates": cands, "observe": observe})
     dump("holdings.json", {"date": day, "holdings": holdings, "groups": hfacts["groups"]})
     dump("themes.json", tm)
+    dump("money_map.json", mmap)
     md = [f"# 국내 시장 — {day} 마감 (생성 {summary['generated_at'][:16].replace('T', ' ')} KST, {summary['status']})", "",
           f"**장세** {regime_txt}", f"- {market['favor']}", "",
           f"**대량 복귀일** {mass_txt}", "",
