@@ -19,7 +19,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "core"))
-from themes import DATA, GROUPS  # noqa: E402
+import themes as th  # noqa: E402
 
 EXTRA = ROOT / "data" / "theme_extra"
 SHARES = ROOT / "data" / "theme_shares.csv"
@@ -29,16 +29,8 @@ PRICE_PATH, PRICE_TR = "/uapi/domestic-stock/v1/quotations/inquire-price", "FHKS
 
 
 def price_file(code: str) -> Path | None:
-    """테마 묶음 바스켓 → Core _scenario → 이 폴더 data/theme_extra 순."""
-    for _, bs, _ in GROUPS:
-        for b in bs:
-            f = DATA / b / f"{code}.csv"
-            if f.exists():
-                return f
-    for f in (DATA / "_scenario" / f"{code}.csv", EXTRA / f"{code}.csv"):
-        if f.exists():
-            return f
-    return None
+    """테마 묶음 바스켓 · Core _scenario · 이 폴더 data/theme_extra 가운데 가장 최근 봉까지 있는 파일."""
+    return th.price_file(code, more=(EXTRA,))
 
 
 def _map() -> dict:

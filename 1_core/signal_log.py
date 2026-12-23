@@ -50,7 +50,7 @@ def _next_day(d: str) -> str:
 
 def record(r: dict) -> int:
     """리포트 r(build_report.build 결과)에 나간 신호를 기록. 돌려주는 값 = 이번에 쓴 건수."""
-    import build_report as B
+    import report_words as B
     slot = r["slot"]
     made = (r.get("send") or _next_day(r["date"])) if slot == "am" else r["date"]   # am 기준일 = 미국 현지 거래일 → 국내 발송일(평소 다음 날, 주말판 월요일)
     new = []

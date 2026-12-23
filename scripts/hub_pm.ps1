@@ -56,6 +56,9 @@ Run-Step "5_news: telegram collect" (Join-Path $hub "5_news") "reports\run.py" @
 $baskets = (Get-Content (Join-Path $core "basket_watchlist.json") -Raw -Encoding UTF8 | ConvertFrom-Json).themes.PSObject.Properties |
     ForEach-Object { $_.Value.basket_name } | Select-Object -Unique
 foreach ($b in $baskets) { Run-Step "core: basket bars $b" $core "vm_predict\v2_data_collector.py" @("--basket", $b) | Out-Null }
+# 섹터 리포트 흐름 · 시황 한 줄 요약 — 관심 종목 판정(render_risk.py)과 Core 화면이 읽는다. 10-10 수집 이관 때 같이 꺼져 멈춰 있던 것을 되살림(2026-12-24)
+Run-Step "core: sector reports"     $core "reports\render.py" | Out-Null
+Run-Step "core: market brief"       $core "reports\market_brief.py" | Out-Null
 Run-Step "core: program (screen)"   $core "stock_track\collect_program.py" @("--screen") | Out-Null
 Run-Step "core: sector ETF bars"    $core "scenario\sector_map.py" @("--bars") | Out-Null
 Run-Step "core: screen candidates"  $core "scenario\screen.py" | Out-Null

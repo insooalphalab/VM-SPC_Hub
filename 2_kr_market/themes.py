@@ -71,6 +71,24 @@ def _closes(path: Path, n: int) -> dict[str, float]:
     return {f"{r['date'][:4]}-{r['date'][4:6]}-{r['date'][6:8]}": float(r["close"]) for r in rows if r.get("close")}
 
 
+def last_date(f: Path) -> str:
+    """일봉 파일 마지막 줄의 날짜(YYYYMMDD) — 파일 끝만 읽는다."""
+    with f.open("rb") as fh:
+        fh.seek(0, 2)
+        fh.seek(max(0, fh.tell() - 400))
+        rows = fh.read().decode("utf-8", "ignore").strip().splitlines()
+    return rows[-1].split(",")[0] if rows else ""
+
+
+def price_file(code: str, prefer: list[str] = (), more: tuple = ()) -> Path | None:
+    """종목 일봉 파일 가운데 가장 최근 봉까지 있는 것. 같으면 prefer(그 테마 바스켓) → 다른 바스켓 → _scenario → more 순.
+    같은 종목이 여러 바스켓 폴더에 있고 그중 일부는 Core PAIR-SPC가 16:31에야 갱신한다 — 먼저 나온 파일을 쓰면
+    16:19 리포트에서 약 25종목이 빠졌다(2026-12-24 고침)."""
+    dirs = list(dict.fromkeys([*prefer, *(b for _, bs, _ in GROUPS for b in bs), "_scenario"]))
+    fs = [f for f in (*(DATA / d / f"{code}.csv" for d in dirs), *(m / f"{code}.csv" for m in more)) if f.exists()]
+    return max(fs, key=last_date) if fs else None        # max는 같은 값이면 앞의 것
+
+
 def compute(day: str) -> dict:
     wl = _watchlist()
     names = _names(wl)
@@ -81,7 +99,7 @@ def compute(day: str) -> dict:
                         if p.stem.isdigit() and p.stem not in targets})
         for c in codes:
             if c not in closes:
-                f = next((DATA / b / f"{c}.csv" for b in baskets if (DATA / b / f"{c}.csv").exists()), None)
+                f = price_file(c, baskets)
                 closes[c] = _closes(f, LOOKBACK + 10) if f else {}
         groups.append({"theme": g, "gi": len(groups), "codes": codes, "keywords": kw})
 

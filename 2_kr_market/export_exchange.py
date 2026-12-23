@@ -60,7 +60,7 @@ def main() -> int:
     cand_txt = (f"규칙 충족 {len(cands)}개" + (" — " + " · ".join(c["name"] for c in cands) if cands else "")
                 + f" | 관찰 {len(observe)}개" + (" — " + " · ".join(c["name"] for c in observe) if observe else ""))
     # holdings — Core 요약 그대로(head 문구는 Core 검증 규칙의 결과)
-    holdings = [{k: h[k] for k in ("code", "name", "head", "verdict", "verified", "active", "hold")} for h in holds]
+    holdings = [{k: h[k] for k in ("code", "name", "head", "verdict", "verified", "active", "hold")} | {"detail": h.get("detail")} for h in holds]
     n_hold = sum(h["hold"] for h in holdings)
     # 보유 · 관심 수급 표시 — 연기금 연속 · 기관 꾸준 · 공매도 비중 값만(문구는 1_core, 2026-10-14 · 9.322 · 9.325 · 9.326)
     import flow_flags as ff
