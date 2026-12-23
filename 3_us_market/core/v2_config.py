@@ -48,7 +48,7 @@ def results_dir() -> Path:
 def core_root() -> Path:
     """국내판(VM-SPC_Core) 폴더 — 결과 파일을 **읽기만** 한다(쓰기·수정 금지, CLAUDE.md).
     기본은 이 프로젝트와 나란한 폴더. 없으면 국내 연계 화면을 건너뛴다."""
-    return Path(os.environ.get("VM_SPC_CORE_ROOT", ROOT.parent / "VM-SPC_Core"))
+    return Path(os.environ.get("VM_SPC_CORE_ROOT", ROOT.parent.parent / "VM-SPC_Core"))
 
 
 def state_dir() -> Path:

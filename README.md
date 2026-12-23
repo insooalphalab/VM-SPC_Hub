@@ -36,7 +36,7 @@ VM-Hub/
 
 | 역할 | 하는 일 | 내보내는 것 | 출발점(복사 원본) |
 |---|---|---|---|
-| **1 코어** | 판단 · 최종 리포트 · 텔레그램(검증은 VM-SPC_Core 세션) | 아침 · 마감 리포트(HTML + 텔레그램), 참고 신호 · 9.332 실전 기록 | `VM-SPC_Core`의 vm_spc/notify_telegram.py · render_risk.py 디자인 |
+| **1 코어** | 판단 · 최종 리포트 · 텔레그램(검증은 VM-SPC_Core 세션) | 아침 · 마감 리포트(HTML + 텔레그램), 참고 신호 · 9.332 실전 기록 | `VM-SPC_Core`의 vm_spc/notify_telegram.py · 화면은 `board.py`(배치 "차단기 보드", 그림체 "만화 잉크") |
 | **2 국내 시장** | 장세 · 대량 복귀일 · 규칙 충족 · 보유 상태 · 테마 흐름 · 수급 표시, 휴장일 · VKOSPI · 개인 쏠림 ETF | regime · candidates · holdings · themes · flow_flags · flows | `VM-SPC_Core` 결과 읽기 + core/(KIS) |
 | **3 해외 시장** | 미국 지수 · 섹터 ETF 흐름 · 큰 움직임 | us_close · us_sectors · us_movers · etf_forecast | `VM-SPC_Global` |
 | **4 매크로** | 금리 · 환율 · 유가 · 신용 · 메모리 + 체크리스트 · 유동성 모니터 · 외국인 시선 | rates · fx · oil · credit · memory · quarter · checklist · liquidity · foreign_view | `KIS_auto/월간_매크로섹터분석.py` |

@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from datetime import date as _date
 
 from report_data import EXCHANGE, TITLE, _flow_kind, _holding_split, _josa, _md, _names, _next_day, absorb_note, data_warning
+
 
 def _kr_brief(r: dict) -> tuple[str, str]:
     """아침 리포트용 어제 국내 두 줄(장세 · 전략 / 보유 판단)."""
@@ -286,6 +288,15 @@ def quarter_line(r: dict) -> str:
     return f"분기 국면: {' · '.join(parts)} ({_md(q.get('asof', ''))} 기준)" if parts else ""
 
 
+def _live_stats() -> list[dict]:
+    try:
+        import signal_log
+        return signal_log.stats()
+    except Exception as ex:  # noqa: BLE001 — 기록이 깨져도 리포트는 나가게
+        print(f"[build_report] 실전 기록 읽기 실패: {ex}", file=sys.stderr)
+        return []
+
+
 def core_summary(r: dict) -> list[str]:
     """맨 위 핵심 — 짧은 문장 몇 개. 검증 전 자료라 방향 판단 문장은 쓰지 않는다."""
     if r.get("weekend"):
@@ -382,7 +393,7 @@ def _tg_signals(r: dict) -> list[str]:
                 L.append(f"· 국내 {' · '.join(xs)} {'조금 강한' if up else '조금 약한'} 경향")   # 효과 크기에 맞춤(+0.18%p · 54%) — 9.286
         done = [s["kr"] for s in us if s["already"]]
         if done:
-            L.append(f"· {' · '.join(done)}는 이미 반영")
+            L.append(f"· {' · '.join(done)}{_josa(done[-1], '은', '는')} 이미 반영")
         if _soxx(r):
             L.append("· 반도체 큰 움직임 — 지수는 시가에 반영")
     else:

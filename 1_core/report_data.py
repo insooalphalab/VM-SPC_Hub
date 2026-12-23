@@ -6,6 +6,7 @@ import json
 from datetime import date as _date, timedelta, timezone
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parent
 EXCHANGE = ROOT.parent / "exchange"
 RESULTS = ROOT / "results"

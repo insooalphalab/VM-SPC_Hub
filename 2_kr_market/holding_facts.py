@@ -22,6 +22,7 @@ DART = CORE_DATA / "_dart"
 BENCH = CORE_DATA / "_benchmarks" / "069500.csv"
 SKIP = ("_investor_detail", "_credit", "_program", "_long_history", "investor")
 CORR_WIN, EVENT_DAYS = 60, 30
+CHART_BARS = 90          # 리포트 차트(1_core board)에 넘기는 일봉 수
 
 
 def _px_file(code: str) -> Path | None:
@@ -102,6 +103,9 @@ def compute(codes: list[str], day: str, hold_codes: set[str] | None = None, name
             b = bm[bm.index <= t0]
             x["bm20"] = round(float((b.iloc[-1] / b.iloc[-21] - 1) * 100), 2)
         x["events"], x["prelim_ly"] = _dart(c, t0)
+        ma30 = cl.rolling(30).mean().tail(CHART_BARS)
+        x["chart"] = {"from": f"{d.index[-min(len(d), CHART_BARS)]:%Y-%m-%d}", "dates": [f"{t:%m/%d}" for t in d.index[-CHART_BARS:]],
+                      "ohlc": d[["open", "high", "low", "close"]].tail(CHART_BARS).round(2).values.tolist(), "ma30": ma30.round(1).tolist()}
         out["codes"][c] = x
     # 묶음 — 보유 종목만, 같은 테마 2종목 이상
     hc = [c for c in codes if c in out["codes"] and (hold_codes is None or c in hold_codes)]

@@ -2,12 +2,11 @@
 from __future__ import annotations
 
 import os
-import sys
 from datetime import datetime
 
 from report_data import FLOW_WARN_TAIL, KST, RESULTS, ROLES, ROLE_NAME, TITLE, _e, _md, _r, absorb_note, data_warning, flow_warn, holding_state
 from report_words import (
-    HOT_SHARE, THEME_NEWS_MIN, US_LOW, US_TOP, _hot_share, _kr_brief, _soxx, _theme_pick, _trim, _trim_html, _weekly_themes,
+    HOT_SHARE, THEME_NEWS_MIN, US_LOW, US_TOP, _hot_share, _kr_brief, _live_stats, _soxx, _theme_pick, _trim, _trim_html, _weekly_themes,
     core_summary, quarter_line, ref_signals, us_signals,
 )
 from full_macro import _html_checklist, _html_foreign, _html_liquidity
@@ -39,15 +38,6 @@ def flow_evidence_html(r: dict) -> str:
     P.append(f"<p>참고 = 공매도 거래대금 비중 20일 평균 상위 10%(기준일 {_e(sd or '–')}) · 매물대 = 250일 거래량 중 현재가 위 0 – 20% 구간 비중 상위 10%.</p>"
              "<p>투자자별 값은 16:00 기준 KRX 잠정치일 수 있음.</p></details>")
     return "".join(P)
-
-
-def _live_stats() -> list[dict]:
-    try:
-        import signal_log
-        return signal_log.stats()
-    except Exception as ex:  # noqa: BLE001 — 기록이 깨져도 리포트는 나가게
-        print(f"[build_report] 실전 기록 읽기 실패: {ex}", file=sys.stderr)
-        return []
 
 
 def signal_evidence_html(r: dict) -> str:
@@ -171,8 +161,9 @@ def _html_kr(r: dict) -> list[str]:
         if r["candidates"]:
             for c in r["candidates"]:
                 P.append(f'<div class="row"><span class="nm">{_e(c.get("name"))}</span><span class="tx">{_e(c.get("setup", ""))} · '
-                         f'손절 <span class="px">{c.get("stop", 0):,}</span> · 목표 <span class="px">{c.get("target", 0):,}</span></span>'
-                         f'<span class="badge on">신규 후보</span></div>')
+                         f'손절 <span class="px">{c.get("stop") or 0:,}</span>'
+                         + (f' · 목표 <span class="px">{c["target"]:,}</span>' if c.get("target") else "") + "</span>"      # 돌파 후보는 목표가가 없음
+                         '<span class="badge on">신규 후보</span></div>')
         else:
             P.append('<div class="row"><span class="nm">신규 후보</span><span class="tx">없음 — 규칙 충족 0개</span></div>')
         for o in r["observe"]:

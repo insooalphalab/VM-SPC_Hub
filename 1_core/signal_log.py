@@ -15,7 +15,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
-from datetime import date as _date, datetime, timedelta, timezone
+from datetime import date as _date, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent

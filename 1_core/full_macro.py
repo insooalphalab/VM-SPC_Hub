@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 
-
 from report_data import _e
 from report_words import CK_SHORT, _ck_contrib, _ck_level, _ck_move, _trim
+
 
 # ── 매크로 체크리스트(4_macro checklist.json, 2026-10-15 사용자 결정 · 참고) ──────────────────────
 # 흐름 방식(VM-SPC Core 9.334 · 9.335, 약함 개선안): 흐름 부담 0 – 100(50 중립)과 2016 – 월말 상위 · 하위 1/3로 높음 · 중간 · 낮음.

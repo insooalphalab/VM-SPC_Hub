@@ -1,0 +1,9 @@
+// 만화 잉크 그림체 — make_art.py가 visual-tone 엔진에 끼워 넣는다. 3단 명암 + 굵은 검은 테두리(면을 법선 쪽으로 부풀린 뒷면).
+const HULL = w => { const m = new T.MeshBasicMaterial({color: '#141414', side: T.BackSide}); m.onBeforeCompile = s => { s.uniforms.w = {value: w}; s.vertexShader = 'uniform float w;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=vec3(position)+normalize(normal)*w;') }; return m };
+// 같은 자리에 있는 점들의 법선을 하나로 — 날카로운 모서리에서 테두리가 끊기지 않게
+const joined = g => { const o = g.clone(), p = o.attributes.position, n = o.attributes.normal, m = new Map(), k = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 500)).join(); for (let i = 0; i < p.count; i++) { const q = k(i), v = m.get(q) || new T.Vector3(); v.add(new T.Vector3(n.getX(i), n.getY(i), n.getZ(i)).multiplyScalar(1)); m.set(q, v) }
+  const u = new Map(); for (const [q, v] of m) u.set(q, v.lengthSq() > 1e-9 ? v.normalize() : new T.Vector3(0, 1, 0)); for (let i = 0; i < p.count; i++) { const v = u.get(k(i)); n.setXYZ(i, v.x, v.y, v.z) } return o };
+function inkStyle(S, W) { const ms = [], sc = new T.Vector3(); S.traverse(o => { if (o.isMesh && !o.material.isShadowMaterial) ms.push(o) });
+  const g = new T.DataTexture(new Uint8Array([120, 120, 120, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 3, 1, T.RGBAFormat); g.minFilter = g.magFilter = T.NearestFilter; g.needsUpdate = true;
+  ms.forEach(o => { const m = o.material, thin = ['PlaneGeometry', 'CircleGeometry'].includes(o.geometry.type); if (!m.isMeshBasicMaterial) o.material = new T.MeshToonMaterial({color: m.color.clone(), map: m.map || null, gradientMap: g, side: m.side, transparent: m.transparent});
+    if (!thin) { o.getWorldScale(sc); const h = new T.Mesh(joined(o.geometry), HULL(W / Math.max(.05, (sc.x + sc.y + sc.z) / 3))); h.castShadow = h.receiveShadow = false; o.add(h) } }) }

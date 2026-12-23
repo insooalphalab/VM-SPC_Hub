@@ -13,7 +13,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -172,7 +171,7 @@ def story(df: pd.DataFrame, out: dict, lv: pd.DataFrame, beta: float) -> dict:
     if heavy_sell and own > 0:
         v3, t3 = "괴리", f"외국인 20일 {(f20.get('usd_m') or 0) / 100:+,.0f}억 달러(3년 중 매도 상위 {f20.get('rank3y', 0):.0%})인데 원화는 고유 강세 {own:+.1f}% — 파는 만큼 달러로 바뀌지 않거나, 다른 쪽 원화 매수가 더 큼"
     elif heavy_sell:
-        v3, t3 = "정상 반응", f"외국인 대량 순매도와 원화 약세가 같이 나옴 — 매도 자금이 달러로 바뀌어 나가는 중"
+        v3, t3 = "정상 반응", "외국인 대량 순매도와 원화 약세가 같이 나옴 — 매도 자금이 달러로 바뀌어 나가는 중"
     elif heavy_buy and own < 0:
         v3, t3 = "괴리(반대)", "외국인이 사는데 원화는 약함 — 거주자 달러 수요(해외 투자 등)가 더 큼"
     else:
@@ -241,7 +240,7 @@ def story(df: pd.DataFrame, out: dict, lv: pd.DataFrame, beta: float) -> dict:
                   "now_w": _r(now_w, 2), "sd_w": _r(sd, 2)})
     # ── 사용자 5단계(2026-10-15): 1 무슨 일 → 2 누가 무엇을 팔거나 샀나 → 3 환율(매크로)에 영향 줄 수준인가
     #    → 4 영향을 줬다면 경고 / 5 안 줬다면 주요로 볼 것. 4 · 5는 3의 판정에 따라 하나만 나온다.
-    st1, st2, st3, st4 = steps[0], steps[1], steps[2], steps[3]
+    st1 = steps[0]
     st5 = next((s for s in steps if s["no"] == 5), None)
     kr_usd = (st5 or {}).get("values", {}).get("한국") if st5 else None
     over = bool(st5 and st5["verdict"] == "한국만 과도 매도")

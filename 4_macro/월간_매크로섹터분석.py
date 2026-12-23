@@ -39,7 +39,6 @@ import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 import traceback
 
 if hasattr(sys.stdout, 'reconfigure'):
