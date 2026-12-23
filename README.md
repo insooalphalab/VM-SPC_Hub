@@ -23,6 +23,7 @@ VM-Hub/
   4_macro/                     매크로 수집 · 체크리스트 · 모니터(원자료는 여기에만)
   5_news/                      텔레그램 수집(유일) · 뉴스 요약
   exchange/                    역할 간 정리본(형식 문서만 커밋)
+  docs/                        코드지도.html(저장소 5개 구조도, build_code_map.py로 다시 만듦) · 코드점검 기록
   scripts/                     예약 스크립트: hub_am · hub_pm · hub_month(.ps1 + 숨김 .vbs) · register_tasks.ps1
   logs/                        예약 실행 로그(git 제외)
 ```

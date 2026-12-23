@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VM-Hub 코드 지도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#f6f3ee;--panel:#ffffff;--ink:#1d1c1a;--mute:#6b675f;--rule:#e2ddd4;--soft:#efebe4;--accent:#b23a22;--edge:#b9b2a6;--hi:#1d1c1a;
+  --g-run:#b23a22;--g-collect:#2f6f8f;--g-store:#5b6b2f;--g-read:#8a5a12;--g-graph:#6a4c93;--g-build:#1f7a66;--g-screen:#a23d6b;--g-rec:#3f5fa8;--g-pub:#8a4b12;--g-asset:#2c7d8c;--g-eval:#7d3c8a;
+  --g-test:#55606e;--g-ste:#7a6a55;--g-llm:#3e6fb0;--g-deck:#9a6b2a;--g-legacy:#8b8b8b;--g-misc:#c0392b;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--panel:#1f1c17;--ink:#f1ebe1;--mute:#b0a797;--rule:#353028;--soft:#29251e;--accent:#ef8a6f;--edge:#5a5246;--hi:#f1ebe1;
+  --g-run:#ef8a6f;--g-collect:#6fb3d2;--g-store:#a9bb6b;--g-read:#e0a855;--g-graph:#b398dc;--g-build:#5cc6ac;--g-screen:#e586b0;--g-rec:#8fabf0;--g-pub:#e0a070;--g-asset:#6cc5d6;--g-eval:#cf93dd;--g-test:#a3adbb;--g-ste:#c4b39b;--g-llm:#8ab2ea;--g-deck:#d9a865;--g-legacy:#9a9a9a;--g-misc:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15130f;--panel:#1f1c17;--ink:#f1ebe1;--mute:#b0a797;--rule:#353028;--soft:#29251e;--accent:#ef8a6f;--edge:#5a5246;--hi:#f1ebe1;
+  --g-run:#ef8a6f;--g-collect:#6fb3d2;--g-store:#a9bb6b;--g-read:#e0a855;--g-graph:#b398dc;--g-build:#5cc6ac;--g-screen:#e586b0;--g-rec:#8fabf0;--g-pub:#e0a070;--g-asset:#6cc5d6;--g-eval:#cf93dd;--g-test:#a3adbb;--g-ste:#c4b39b;--g-llm:#8ab2ea;--g-deck:#d9a865;--g-legacy:#9a9a9a;--g-misc:#ff7b6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header,.bar,main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:18px 10px;max-width:1500px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;max-width:1500px;margin:0 auto;padding-block:6px 10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;color:var(--mute);cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+input[type=search]{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);min-width:200px;flex:1 1 200px;max-width:340px}
+label.tg{font-size:13.5px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
+.stats{margin-left:auto;font-size:12.5px;color:var(--mute)}
+main{max-width:1500px;margin:0 auto;padding-block:12px 40px}
+.view[hidden]{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.canvas{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:auto;max-height:78vh}
+svg{display:block}
+.node rect{fill:var(--panel);stroke:var(--rule);stroke-width:1}
+.node .strip{stroke:none}
+.node text{font-size:12px;fill:var(--ink)}
+.node .sm{font-size:10.5px;fill:var(--mute)}
+.node{cursor:pointer}
+.node:hover rect.box{stroke:var(--hi)}
+.node.sel rect.box{stroke:var(--hi);stroke-width:2.2}
+.node.dim{opacity:.18}
+.edge{fill:none;stroke:var(--edge);stroke-width:1;opacity:.55}
+.edge.data{stroke-dasharray:4 3}
+.edge.on{stroke:var(--hi);opacity:1;stroke-width:1.6}
+.edge.in{stroke:var(--accent);opacity:1;stroke-width:1.6}
+.edge.dim{opacity:.06}
+.colhead{font-size:12.5px;font-weight:700;fill:var(--ink)}
+.colsub{font-size:10.5px;fill:var(--mute)}
+.lane{fill:var(--soft)}
+aside{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px;position:sticky;top:70px;max-height:80vh;overflow:auto}
+aside h2{font-size:17px;margin:0 0 2px;word-break:break-all}
+aside .path{font-size:12px;color:var(--mute);word-break:break-all;margin:0 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink);margin:0 4px 4px 0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+aside h3{font-size:12.5px;color:var(--mute);margin:14px 0 4px;font-weight:600}
+aside ul{list-style:none;margin:0;padding:0}
+aside li{font-size:13px;padding:3px 0;border-bottom:1px dashed var(--rule)}
+aside li button{font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+aside li small{color:var(--mute)}
+code,.cmd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--soft);padding:2px 6px;border-radius:6px;word-break:break-all}
+.cmd{display:block;padding:8px 10px;margin-top:4px}
+.doc{white-space:pre-wrap;font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:8px;padding:8px 10px;max-height:180px;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:10px 0 0}
+.legend button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.legend button[aria-pressed=false]{opacity:.4}
+.hint{font-size:12.5px;color:var(--mute);margin:8px 2px 0}
+/* 한눈에 */
+[hidden]{display:none!important}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;grid-auto-flow:dense}
+@media (max-width:980px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.areas{grid-template-columns:minmax(0,1fr)}}
+.area{background:var(--panel);border:1px solid var(--rule);border-radius:14px;min-width:0}
+.area.open{grid-column:1/-1}
+.area>button{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:18px;cursor:pointer;display:grid;gap:6px;border-radius:14px}
+.area>button:hover h2{text-decoration:underline;text-underline-offset:4px}
+.area>button:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.area h2{font-size:18px;margin:0;display:flex;justify-content:space-between;gap:8px}
+.area h2 span{color:var(--mute);font-weight:400}
+.area p{margin:0;font-size:14px;word-break:keep-all}
+.area .meta{font-size:12.5px;color:var(--mute)}
+.area .dirs{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--mute);word-break:break-all}
+.inside{padding:0 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px 28px}
+.inside h3{font-size:13px;margin:0 0 4px;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.row{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--rule);cursor:pointer}
+.row:hover .nm{text-decoration:underline}
+.row .nm{font-size:13px;font-weight:600;word-break:break-all}
+.row .rl{font-size:12.5px;color:var(--mute);grid-column:1/3}
+.row .ln{font-size:11.5px;color:var(--mute)}
+/* 흐름 */
+.flow{display:grid;gap:10px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:4px 12px}
+.step .n{grid-row:1/4;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.step h3{margin:0;font-size:16px}
+.step p{margin:0;color:var(--mute);font-size:13.5px}
+.step .fs{display:flex;flex-wrap:wrap;gap:4px}
+.step .fs button{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:8px;padding:3px 8px;cursor:pointer}
+.arrow{text-align:center;color:var(--mute);font-size:13px;margin:-4px 0}
+.empty{color:var(--mute);font-size:13px}
+.when{font-size:11.5px;color:var(--accent);margin-left:6px;font-weight:400}
+.tangle{display:grid;gap:26px}
+.tangle h2{font-size:18px;margin:0 0 2px}.tangle p{margin:0 0 8px;color:var(--mute);font-size:13.5px;max-width:78ch;word-break:keep-all}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.tw table{border-collapse:collapse;width:100%;font-size:13px}
+.tw th,.tw td{text-align:left;padding:7px 12px;border-top:1px solid var(--rule);vertical-align:top}
+.tw tr:first-child th{border-top:0;color:var(--mute);font-weight:600;white-space:nowrap}
+.tw td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw button{font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <h1>VM-Hub 코드 지도</h1>
+  <p class="sub" id="sub"></p>
+</header>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-v="home" aria-selected="true">한눈에</button>
+    <button role="tab" data-v="graph" aria-selected="false">자세한 관계도</button>
+    <button role="tab" data-v="flow" aria-selected="false">매일 도는 순서</button>
+    <button role="tab" data-v="tangle" aria-selected="false">꼬인 곳</button>
+  </div>
+  <input type="search" id="q" placeholder="파일 이름 · 역할 검색 (예: 리포트, 수급, kis_client)" aria-label="검색">
+  <label class="tg" id="bandLabel" hidden><input type="checkbox" id="showBand"> 검증 스크립트 · 멈춘 원본도 보기</label>
+  <span class="stats" id="stats"></span>
+</div>
+<main>
+  <section class="view" id="v-home">
+    <p class="hint" style="margin:0 0 12px">저장소 다섯 개를 역할로 나눈 상자입니다. 상자를 누르면 안의 파일이 펼쳐지고, 파일을 누르면 무엇과 이어지는지 보입니다. 파일 옆 시각은 그 코드를 쓰는 예약 작업입니다.</p>
+    <div class="areas" id="areas"></div>
+  </section>
+  <section class="view" id="v-graph" hidden>
+    <div class="layout">
+      <div>
+        <div class="canvas" id="canvas"></div>
+        <div class="legend" id="legend"></div>
+        <p class="hint">상자를 누르면 그 코드가 <b>쓰는 것</b>(진한 선)과 그 코드를 <b>쓰는 곳</b>(붉은 선)만 남습니다. 점선은 예약 스크립트가 실행하거나 결과 파일을 읽고 쓰는 관계, 실선은 코드끼리 가져다 쓰는(import) 관계입니다. 빈 곳을 누르면 처음으로.</p>
+      </div>
+      <aside id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
+  <section class="view" id="v-flow" hidden><div class="flow" id="flow"></div></section>
+  <section class="view" id="v-tangle" hidden><div class="tangle" id="tangleBox"></div></section>
+</main>
+<script id="DATA" type="application/json">/*__DATA__*/null</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById("DATA").textContent);
+const G = Object.fromEntries(D.groups.map(g => [g.id, g]));
+const N = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+const col = g => `var(--g-${g})`;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const py = D.nodes.filter(n => n.kind === "py");
+document.getElementById("sub").textContent = `파이썬 ${py.length}개 · ${py.reduce((a, n) => a + n.lines, 0).toLocaleString()}줄 · 만든 날 ${D.today} · python -X utf8 docs/build_code_map.py 로 다시 만듦`;
+
+// 관계(선): import는 실선, 데이터 파일은 점선
+const E = [];
+D.nodes.forEach(n => {
+  n.imports.forEach(t => N[t] && E.push({a: n.id, b: t, data: false}));
+  (n.links || []).forEach(l => N[l.to] && E.push({a: n.id, b: l.to, data: true, how: l.how}));
+});
+const uses = id => E.filter(e => e.a === id), usedBy = id => E.filter(e => e.b === id);
+
+let showBand = false, sel = null, q = "", hiddenG = new Set();
+try { showBand = localStorage.getItem("vmhub_codemap_band2") === "1"; } catch (e) {}
+document.getElementById("showBand").checked = showBand;
+
+// ---------- 관계도 ----------
+const CW = 196, BW = 176, BH = 34, GAP = 8, TOP = 56, PADX = 16;
+function layout() {
+  const pos = {};
+  const cols = D.groups.filter(g => g.place === "col");
+  let maxY = 0;
+  cols.forEach((g, i) => {
+    const items = D.nodes.filter(n => n.group === g.id && !hiddenG.has(g.id));
+    items.forEach((n, j) => { pos[n.id] = {x: PADX + i * CW, y: TOP + j * (BH + GAP)}; });
+    maxY = Math.max(maxY, TOP + items.length * (BH + GAP));
+  });
+  let bandTop = maxY + 50, bandH = 0;
+  if (showBand) {
+    const bands = D.groups.filter(g => g.place === "band" && D.nodes.some(n => n.group === g.id));
+    let x = 0;
+    bands.forEach(g => {
+      const items = D.nodes.filter(n => n.group === g.id && !hiddenG.has(g.id));
+      const perCol = Math.max(1, Math.ceil(items.length / Math.min(cols.length, Math.ceil(items.length / 6))));
+      const nCols = Math.ceil(items.length / perCol) || 1;
+      if (x + nCols > cols.length) { x = 0; bandTop += bandH + 50; bandH = 0; }
+      g._x = x; g._y = bandTop;
+      items.forEach((n, j) => { pos[n.id] = {x: PADX + (x + Math.floor(j / perCol)) * CW, y: bandTop + 26 + (j % perCol) * (BH + GAP)}; });
+      bandH = Math.max(bandH, 26 + perCol * (BH + GAP));
+      x += nCols;
+    });
+    maxY = bandTop + bandH;
+  }
+  return {pos, w: PADX * 2 + cols.length * CW - (CW - BW), h: maxY + 20, cols};
+}
+function edgePath(p, q2) {
+  const ax = p.x + BW, ay = p.y + BH / 2, bx = q2.x, by = q2.y + BH / 2;
+  if (Math.abs(p.x - q2.x) < 2) { // 같은 단: 오른쪽으로 둥글게
+    const r = p.x + BW, k = 26 + Math.min(60, Math.abs(ay - by) / 6);
+    return `M${r},${ay} C${r + k},${ay} ${r + k},${by} ${r},${by}`;
+  }
+  if (q2.x > p.x) { const m = (ax + bx) / 2; return `M${ax},${ay} C${m},${ay} ${m},${by} ${bx},${by}`; }
+  const sx = p.x, tx = q2.x + BW, m = (sx + tx) / 2; return `M${sx},${ay} C${m},${ay} ${m},${by} ${tx},${by}`;
+}
+function drawGraph() {
+  const L = layout(), P = L.pos;
+  const match = n => !q || (n.name + " " + n.role + " " + n.id).toLowerCase().includes(q);
+  const on = new Set(), inn = new Set();
+  if (sel) { uses(sel).forEach(e => on.add(e.b)); usedBy(sel).forEach(e => inn.add(e.a)); }
+  let s = `<svg width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="코드 관계도" id="svg">`;
+  L.cols.forEach((g, i) => {
+    const x = PADX + i * CW;
+    s += `<rect class="lane" x="${x - 6}" y="8" width="${BW + 12}" height="${L.h - 16}" rx="12" opacity=".55"/>`;
+    s += `<rect x="${x}" y="14" width="${BW}" height="4" rx="2" fill="${col(g.id)}"/>`;
+    s += `<text class="colhead" x="${x}" y="34">${esc(g.label)}</text><text class="colsub" x="${x}" y="48">${esc(g.desc.slice(0, 17))}${g.desc.length > 17 ? "…" : ""}</text>`;
+  });
+  if (showBand) D.groups.filter(g => g.place === "band" && g._y != null).forEach(g => {
+    s += `<text class="colhead" x="${PADX + g._x * CW}" y="${g._y + 14}" fill="${col(g.id)}">${esc(g.label)}</text>`;
+  });
+  E.forEach(e => {
+    if (!P[e.a] || !P[e.b]) return;
+    let c = "edge" + (e.data ? " data" : "");
+    if (sel) c += e.a === sel ? " on" : e.b === sel ? " in" : " dim";
+    else if (q && !(match(N[e.a]) || match(N[e.b]))) c += " dim";
+    s += `<path class="${c}" d="${edgePath(P[e.a], P[e.b])}"><title>${esc(N[e.a].name)} → ${esc(N[e.b].name)}${e.how ? " (" + e.how + ")" : ""}</title></path>`;
+  });
+  D.nodes.forEach(n => {
+    const p = P[n.id]; if (!p) return;
+    const dim = sel ? !(n.id === sel || on.has(n.id) || inn.has(n.id)) : (q && !match(n));
+    const tag = n.kind === "py" || n.kind === "ps" ? `${n.lines}줄` : n.kind === "tpl" ? `JS ${n.lines}줄` : n.kind === "out" ? "화면" : n.kind === "db" ? "DB" : "데이터";
+    const nm = n.name.length > 24 ? n.name.slice(0, 23) + "…" : n.name;
+    s += `<g class="node${n.id === sel ? " sel" : ""}${dim ? " dim" : ""}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.name)}">
+      <rect class="box" x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="${n.kind === "py" ? 7 : 16}"/>
+      <rect class="strip" x="${p.x}" y="${p.y + 6}" width="4" height="${BH - 12}" rx="2" fill="${col(n.group)}"/>
+      <text x="${p.x + 11}" y="${p.y + 15}">${esc(nm)}</text>
+      <text class="sm" x="${p.x + 11}" y="${p.y + 28}">${esc(tag)} · ${esc(n.folder.slice(0, 18))}</text>
+      <title>${esc(n.role)}</title></g>`;
+  });
+  s += "</svg>";
+  const cv = document.getElementById("canvas"); cv.innerHTML = s;
+  cv.querySelectorAll(".node").forEach(g => {
+    const go = () => pick(g.dataset.id);
+    g.addEventListener("click", ev => { ev.stopPropagation(); go(); });
+    g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+  });
+  document.getElementById("svg").addEventListener("click", () => { sel = null; drawGraph(); panel(); });
+  document.getElementById("stats").textContent = `선 ${E.filter(e => P[e.a] && P[e.b]).length}개`;
+}
+function legend() {
+  const el = document.getElementById("legend");
+  el.innerHTML = D.groups.filter(g => D.nodes.some(n => n.group === g.id) && (g.place === "col" || showBand))
+    .map(g => `<button type="button" data-g="${g.id}" aria-pressed="${!hiddenG.has(g.id)}" title="${esc(g.desc)}"><span class="dot" style="background:${col(g.id)}"></span>${esc(g.label)} ${D.nodes.filter(n => n.group === g.id).length}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { const g = b.dataset.g; hiddenG.has(g) ? hiddenG.delete(g) : hiddenG.add(g); legend(); drawGraph(); });
+}
+function item(id, extra) {
+  const n = N[id];
+  return `<li><button type="button" data-go="${esc(id)}">${esc(n.name)}</button> <small>${esc(G[n.group].label)}${extra ? " · " + esc(extra) : ""}</small></li>`;
+}
+function panel() {
+  const el = document.getElementById("panel");
+  if (!sel) {
+    const big = py.slice().sort((a, b) => b.lines - a.lines).slice(0, 5);
+    el.innerHTML = `<h2>처음 보는 분께</h2><p class="path">Core와 Global이 시세를 받아 계산하고, 허브의 네 역할(국내 · 해외 · 매크로 · 뉴스)이 그 결과를 정리하면, 허브 1 코어가 리포트로 묶어 텔레그램에 보냅니다.</p>
+      <h3>가장 먼저 볼 코드</h3><ul>${["VM-Hub/scripts/hub_pm.ps1", "VM-Hub/1_core/build_report.py", "VM-Hub/2_kr_market/export_exchange.py", "VM-Hub/4_macro/checklist.py", "VM-SPC_Core/scenario/screen.py", "VM-SPC_Core/scenario/render_risk.py"].filter(i => N[i]).map(i => item(i, N[i].role.slice(0, 30) + "…")).join("")}</ul>
+      <h3>가장 긴 파일</h3><ul>${big.map(n => item(n.id, n.lines.toLocaleString() + "줄")).join("")}</ul>
+      <h3>무리</h3>${D.groups.filter(g => D.nodes.some(n => n.group === g.id)).map(g => `<p style="margin:4px 0;font-size:13px"><span class="chip"><span class="dot" style="background:${col(g.id)}"></span>${esc(g.label)}</span>${esc(g.desc)}</p>`).join("")}`;
+  } else {
+    const n = N[sel], g = G[n.group];
+    const u = uses(sel), b = usedBy(sel);
+    const code = u.filter(e => !e.data), data = u.filter(e => e.data);
+    el.innerHTML = `<h2>${esc(n.name)}</h2><p class="path">${esc(n.id.replace(/^data:/, ""))}</p>
+      <span class="chip"><span class="dot" style="background:${col(n.group)}"></span>${esc(g.label)}</span>${n.lines ? `<span class="chip">${n.lines.toLocaleString()}줄</span>` : ""}
+      ${`<span class="chip">${({auto:"예약 " + n.when.join(" · "), hand:"예약 밖 — 손으로 실행하거나 가져다 씀", arch:"보관", idle:"부르는 곳 없음", data:"공유 파일"})[n.state]}</span>`}
+      <h3>하는 일</h3><p style="margin:0;font-size:14px">${esc(n.role)}</p>
+      ${n.cmd ? `<h3>실행</h3><code class="cmd">${esc(n.cmd)}</code>` : ""}
+      <h3>가져다 쓰는 코드 (${code.length})</h3>${code.length ? `<ul>${code.map(e => item(e.b)).join("")}</ul>` : `<p class="empty">없음</p>`}
+      <h3>읽고 쓰는 파일 (${data.length})</h3>${data.length ? `<ul>${data.map(e => item(e.b, e.how)).join("")}</ul>` : `<p class="empty">없음</p>`}
+      <h3>이것을 쓰는 곳 (${b.length})</h3>${b.length ? `<ul>${b.map(e => item(e.a, e.data ? e.how : "import")).join("")}</ul>` : `<p class="empty">없음 (입구이거나 사람이 여는 파일)</p>`}
+      ${n.doc ? `<h3>코드 첫머리 설명</h3><div class="doc">${esc(n.doc)}</div>` : ""}`;
+  }
+  el.querySelectorAll("[data-go]").forEach(x => x.onclick = () => pick(x.dataset.go));
+}
+function pick(id) {
+  const n = N[id]; if (!n) return;
+  if (G[n.group].place === "band" && !showBand) { showBand = true; document.getElementById("showBand").checked = true; legend(); }
+  hiddenG.delete(n.group);
+  sel = id; show("graph"); drawGraph(); panel();
+  const g = document.querySelector(`.node[data-id="${CSS.escape(id)}"]`);
+  if (g) g.scrollIntoView({block: "nearest", inline: "nearest", behavior: "smooth"});
+}
+
+// ---------- 한눈에: 큰 상자 ----------
+let openA = null;
+function drawAreas() {
+  const match = n => (n.name + " " + n.role + " " + n.id).toLowerCase().includes(q);
+  const html = D.areas.map(a => {
+    const all = D.nodes.filter(n => n.area === a.id), rows = q ? all.filter(match) : all;
+    if (q && !rows.length) return "";
+    const open = q || openA === a.id, code = all.filter(n => n.kind !== "data"), lines = all.reduce((t, n) => t + (n.kind === "py" ? n.lines : 0), 0);
+    const to = D.areas.filter(b => b.id !== a.id && E.some(e => N[e.a].area === a.id && N[e.b].area === b.id)).map(b => b.label);
+    const by = {}; rows.forEach(n => (by[n.folder] = by[n.folder] || []).push(n));
+    const size = n => n.kind === "ps" || n.kind === "py" || n.kind === "tpl" ? n.lines.toLocaleString() + "줄" : n.kind === "out" ? "화면" : "데이터";
+    const inside = open ? `<div class="inside">${Object.keys(by).sort().map(f => `<div><h3>${esc(f)}</h3>${by[f].map(n =>
+      `<div class="row" data-go="${esc(n.id)}" tabindex="0" role="button"><span class="nm">${esc(n.name)}</span><span class="ln">${size(n)}${n.when.length ? `<span class="when">${n.when.join(" · ")}</span>` : ""}</span><span class="rl">${esc(n.role)}</span></div>`).join("")}</div>`).join("")}</div>` : "";
+    return `<section class="area${open ? " open" : ""}"><button type="button" data-a="${a.id}" aria-expanded="${!!open}"><h2>${esc(a.label)}<span aria-hidden="true">${open ? "−" : "+"}</span></h2>
+      <p>${esc(a.desc)}</p><p class="dirs">${a.dirs.map(d => d === "data:" ? "결과 파일" : d + "/").map(esc).join(" · ")}</p>
+      <p class="meta">${code.length ? `파일 ${code.length}개 · 파이썬 ${lines.toLocaleString()}줄` : `파일 ${all.length}개`}${N[a.first] ? " · 먼저 볼 것 " + esc(N[a.first].name) : ""}</p>
+      ${to.length ? `<p class="meta">가져다 쓰는 상자: ${to.map(esc).join(", ")}</p>` : ""}</button>${inside}</section>`;
+  }).join("");
+  const el = document.getElementById("areas");
+  el.innerHTML = html || `<p class="empty">검색 결과가 없습니다.</p>`;
+  el.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    if (q) return;
+    openA = openA === b.dataset.a ? null : b.dataset.a; drawAreas();
+    const again = el.querySelector(`[data-a="${b.dataset.a}"]`); again.focus({preventScroll: true}); again.scrollIntoView({block: "nearest"});
+  });
+  el.querySelectorAll("[data-go]").forEach(x => { x.onclick = () => pick(x.dataset.go); x.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(x.dataset.go); } }; });
+}
+
+// ---------- 흐름 ----------
+function drawFlow() {
+  document.getElementById("flow").innerHTML = D.flow.map((s, i) => `${i ? '<div class="arrow" aria-hidden="true">↓</div>' : ""}
+    <div class="step"><span class="n">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+    <div class="fs">${s.ids.filter(id => N[id]).map(id => `<button type="button" data-go="${esc(id)}">${esc(N[id].name)}</button>`).join("")}${s.cmd ? `<code style="margin-left:4px">${esc(s.cmd)}</code>` : ""}</div></div>`).join("");
+  document.querySelectorAll("#flow [data-go]").forEach(x => x.onclick = () => pick(x.dataset.go));
+}
+
+// ---------- 꼬인 곳 ----------
+function drawTangle() {
+  const T = D.tangle, go = id => N[id] ? `<button type="button" data-go="${esc(id)}">${esc(id)}</button>` : esc(id);
+  const tbl = (head, rows) => rows.length ? `<div class="tw"><table><tr>${head.map((h, i) => `<th${rows.length && typeof rows[0][i] === "number" ? " style=\"text-align:right\"" : ""}>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => typeof c === "number" ? `<td class="num">${c.toLocaleString()}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>` : `<p class="empty">없음</p>`;
+  const sec = (h, p, b) => `<section><h2>${h}</h2><p>${p}</p>${b}</section>`;
+  const dv = T.copies.filter(c => c.diff), same = T.copies.length - dv.length;
+  document.getElementById("tangleBox").innerHTML =
+    sec(`갈라진 복사본 ${dv.length}쌍`, `같은 이름의 파일이 여러 저장소에 있고 내용이 다릅니다. 한쪽만 고치면 다른 쪽에는 반영되지 않습니다. 내용이 똑같은 복사본은 ${same}쌍입니다.`, tbl(["원본 쪽", "복사본 쪽", "다른 줄", "같은 정도(%)"], dv.map(c => [go(c.a), go(c.b), c.diff, c.same])))
+  + sec(`긴 함수 ${T.funcs.length}개`, "150줄이 넘는 함수입니다. 고칠 때 영향 범위를 가늠하기 어렵습니다. 검증 스크립트는 뺐습니다.", tbl(["파일", "함수", "줄 수", "시작 줄"], T.funcs.map(f => [go(f.id), esc(f.name), f.n, f.line])))
+  + sec(`긴 파일 ${T.long.length}개`, "600줄이 넘는 파일입니다.", tbl(["파일", "줄 수"], T.long.map(f => [go(f.id), f.lines])))
+  + sec(`부르는 곳 없는 파일 ${T.idle.length}개`, "예약에서 닿지 않고, 다른 코드가 가져다 쓰지도 않고, 직접 실행하는 입구도 없습니다. 지우기 전에 한 번 더 확인할 후보입니다.", tbl(["파일"], T.idle.map(i => [go(i)])))
+  + sec(`예약 밖 파일 ${T.hand.length}개`, "예약 작업에서는 닿지 않습니다. 손으로 한 번씩 실행하는 도구이거나, 옮기고 남은 원본일 수 있습니다.", tbl(["파일", "하는 일"], T.hand.map(i => [go(i), esc(N[i].role)])))
+  + sec(`서로 물린 import ${T.cycles.length}쌍`, "두 파일이 서로를 가져다 씁니다.", tbl(["한쪽", "다른 쪽"], T.cycles.map(c => c.map(go))));
+  document.querySelectorAll("#tangleBox [data-go]").forEach(x => x.onclick = () => pick(x.dataset.go));
+}
+
+// ---------- 탭 · 검색 ----------
+const tabs = [...document.querySelectorAll(".tabs button")];
+const VIEWS = tabs.map(b => b.dataset.v);
+function show(v) {
+  tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+  document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.getElementById("bandLabel").hidden = document.getElementById("stats").hidden = v !== "graph";
+  try { localStorage.setItem("vmhub_codemap_tab2", v); } catch (e) {}
+  try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (e) {}
+}
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (VIEWS.includes(h)) show(h); });
+tabs.forEach(b => b.onclick = () => show(b.dataset.v));
+document.getElementById("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); sel = null; drawGraph(); drawAreas(); panel(); });
+document.getElementById("showBand").addEventListener("change", e => {
+  showBand = e.target.checked; try { localStorage.setItem("vmhub_codemap_band2", showBand ? "1" : "0"); } catch (x) {}
+  if (sel && G[N[sel].group].place === "band" && !showBand) sel = null;
+  legend(); drawGraph(); panel();
+});
+legend(); drawGraph(); panel(); drawAreas(); drawFlow(); drawTangle();
+let start = location.hash.slice(1);
+if (!VIEWS.includes(start)) { start = "home"; try { start = localStorage.getItem("vmhub_codemap_tab2") || "home"; } catch (e) {} }
+show(VIEWS.includes(start) ? start : "home");
+})();
+</script>
+</body>
+</html>
