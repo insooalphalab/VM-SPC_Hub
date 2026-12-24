@@ -13,8 +13,9 @@ from datetime import date as _date
 from board_parts import HERE, alert_line, arrow, badge, candles, esc, heat_row, page, pct, range_bar, sgn, won
 from art_img import art, coins, css as art_css, gate_scene, load_scene, sea_scene, theme_icon
 from report_data import FLOW_WARN_TAIL, _md, _r, absorb_note, data_warning, flow_warn, holding_state
-from report_words import (HOT_SHARE, _ck_contrib, _ck_move, _hold_word, _hot_share, _live_stats, _soxx, _tg_signals, _tg_us, _trim, _trim_html,
+from report_words import (HOT_SHARE, _ck_contrib, _ck_move, _hold_word, _hot_share, _soxx, _tg_signals, _tg_us, _trim, _trim_html,
                           _weekly_themes, kr_day, us_signals)
+from signal_log import live_stats
 
 WEEK = "월화수목금토일"
 SHORT = {"화장품 · 필수소비재": "화장품·소비재", "금융(은행 · 보험)": "금융", "대형 반도체 · IT": "대형 반도체", "반도체 중소형 · 소부장": "반도체 소부장",
@@ -450,7 +451,7 @@ def _folds(r: dict) -> str:
         ("리포트", nw.get("reports", "")), ("종목 기사", nw.get("holdings_news", ""))]))
     if g is not None:
         live = [(f"실전 · {s['name']}", f"{s['n']}건 맞음 {s['hit']:.0%}" + ("" if s["avg"] is None else f" · 평균 {s['avg']:+.2f}%p") + f" (백테스트 {s['bt']})")
-                for s in _live_stats()]
+                for s in live_stats()]
         o += _fold("판단 근거", T([("장세", g["text"]), ("대량 복귀일", g["mass_text"]), ("규칙 성과", g["why"]), ("장세별 성과", g["nums"]), *live]))
     return f'<div class="fd">{o}{_fold("읽는 법", _dl(GLOSSARY + (GLOSSARY_AM if r["slot"] == "am" else [])))}</div>'
 

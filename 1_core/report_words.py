@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from datetime import date as _date
 
 from report_data import EXCHANGE, TITLE, _flow_kind, _holding_split, _josa, _md, _names, _next_day, absorb_note, data_warning
@@ -282,15 +281,6 @@ def quarter_line(r: dict) -> str:
     if (q.get("curve_q_pp") or 0) > 0:
         parts.append("금리차 가팔라짐 → 다음 분기 코스피 강한 경향")
     return f"분기 국면: {' · '.join(parts)} ({_md(q.get('asof', ''))} 기준)" if parts else ""
-
-
-def _live_stats() -> list[dict]:
-    try:
-        import signal_log
-        return signal_log.stats()
-    except Exception as ex:  # noqa: BLE001 — 기록이 깨져도 리포트는 나가게
-        print(f"[build_report] 실전 기록 읽기 실패: {ex}", file=sys.stderr)
-        return []
 
 
 def core_summary(r: dict) -> list[str]:

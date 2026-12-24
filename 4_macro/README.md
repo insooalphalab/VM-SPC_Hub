@@ -11,9 +11,9 @@
   macro_sources.py       기본 수집 함수(collect_l1 · l2 · l3) — KIS_auto에서 쓰는 부분만
   kis_config.py              KIS_auto 복사본: .env 로더
   collect_ext.py             확장 수집(FRED · yfinance · ECOS · 관세청 약 120 시리즈)
-  checklist.py               매크로 체크리스트 · 부담 점수
+  checklist.py               매크로 체크리스트 · 부담 점수 계산(항목표 checklist_items.py · 풀이 말 checklist_words.py)
   liquidity_monitor.py       유동성 · 신용 모니터 · 국내 상태 줄
-  foreign_view.py            외국인 시선 6단계
+  foreign_view.py            외국인 시선 숫자(해설 단계 foreign_story.py)
   data/                      원자료(git 제외 — 아래 표)
   .env                       FRED · ECOS · 관세청 키(비밀 — 커밋 금지)
 ```
@@ -28,7 +28,7 @@
 | `checklist.py` | `CARDS` · `SPEC`으로 카드별 체크 · 부담 점수, `REF_CARDS`(AI 참고 카드, 점수 밖) · 직전 대비 · 괴리 · 같은 줄기 → `data\checklist.json`, 이력 `data\checklist_hist.json` | export가 부름 |
 | `liquidity_monitor.py` | 12개 지표 · 경보 · 등급별 신용 · `kr_state` · 텔레그램 문안 → `data\liquidity_monitor.json` | export가 부름 |
 | `bond_foreign.py` | 외국인 원화 채권 순매수(FreeSIS 장외, 일별 2010 – ) → `data\bond_foreign.csv` | export가 부름 (`--full`은 손으로) |
-| `foreign_view.py` | 달러 코스피 · 원화 분해 · 외국인 순매수 달러 · 국가 ETF · `story()` → `data\foreign_view.json` | export가 부름 |
+| `foreign_view.py` | 달러 코스피 · 원화 분해 · 외국인 순매수 달러 · 국가 ETF, 해설은 `foreign_story.story()` → `data\foreign_view.json` | export가 부름 |
 
 ## data\
 
@@ -47,4 +47,4 @@
 | 경로 | 읽는 곳 |
 |---|---|
 | `data\macro_daily.csv` · `data\macro_ext.csv` | VM-SPC_Core `research\validate_hub_*.py` · `validate_macro_*.py` · `validate_burden_dynamics.py` 등 |
-| `checklist.py`의 `CARDS` 5칸 형식(AI 카드는 `REF_CARDS`로 따로) | Core `research\validate_macro_checklist.py` 등이 import — 형식을 바꾸지 않는다 |
+| `checklist_items.py`의 `CARDS` 5칸 형식(`checklist.CARDS`로도 읽힘)(AI 카드는 `REF_CARDS`로 따로) | Core `research\validate_macro_checklist.py` 등이 import — 형식을 바꾸지 않는다 |

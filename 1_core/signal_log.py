@@ -25,8 +25,7 @@ BENCH = CORE_DATA / "_benchmarks" / "069500.csv"
 QDAYS = 63
 KST = timezone(timedelta(hours=9))
 
-sys.path.insert(0, str(ROOT.parent / "2_kr_market"))
-from themes import GROUPS, _watchlist  # noqa: E402
+sys.path.insert(0, str(ROOT.parent / "2_kr_market"))      # 테마 목록(themes)은 결과를 채울 때만 읽는다 — 거기가 깨져도 리포트는 나가게
 
 
 # ── 기록 ────────────────────────────────────────────────────────────────
@@ -100,6 +99,7 @@ def _bars(path: Path) -> dict[str, tuple[float, float]]:
 
 def _theme_bars() -> dict[str, dict[str, dict]]:
     """테마 → {종목: 일봉} — themes.compute와 같은 종목(바스켓 대상 종목 뺌)."""
+    from themes import GROUPS, _watchlist
     targets = {t["target"]["code"] for t in _watchlist()["themes"].values()}
     out, cache = {}, {}
     for g, baskets, _ in GROUPS:
@@ -212,6 +212,15 @@ def stats() -> list[dict]:
         out.append({"kind": k, "name": name, "n": len(xs), "hit": sum(x["hit"] for x in xs) / len(xs),
                     "avg": sum(vals) / len(vals) if vals else None, "since": min(x["made"] for x in xs), "bt": bt})
     return out
+
+
+def live_stats() -> list[dict]:
+    """리포트가 쓰는 stats() — 기록이 깨져도 빈 목록으로 돌려 리포트는 나가게 한다."""
+    try:
+        return stats()
+    except Exception as ex:  # noqa: BLE001
+        print(f"[build_report] 실전 기록 읽기 실패: {ex}", file=sys.stderr)
+        return []
 
 
 if __name__ == "__main__":

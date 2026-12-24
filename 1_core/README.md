@@ -16,7 +16,7 @@
   art/                   그림 원본 stock_props.js · ink_style.js, 다시 그리기 make_art.py, 그려 둔 그림 img/(98장)
   board_check.py         화면 점검(특수한 날까지) — report-polish 스킬 사용
   board_shot.py          카드 HTML → PNG(이 PC의 Chrome)
-  full_report.py         전체 자료(표 · 근거까지, PC 저장용) · full_macro.py 매크로 칸
+  full_report.py         전체 자료(표 · 근거까지, PC 저장용) · full_themes.py 테마 · 미국 섹터 칸 · full_macro.py 매크로 칸 · full_report.css 화면
   report_theme.py        전체 자료 디자인(Core GOLDEN_THEME 복사본)
   core_charts.py         전체 자료의 종목 차트 칸(Core 페이지에서 잘라 옴)
   signal_log.py          참고 신호 실전 기록
@@ -33,7 +33,7 @@
 |---|---|---|
 | `build_report.py` | exchange 정리본 → `results\report_{날짜}_{am\|pm}[_weekend].html · .txt · .png`(보내는 것) · `full_*.html`(전체 자료, PC에만), `--send`면 텔레그램(카드 + 짧은 글 → HTML) · `..\exchange\1_core\{날짜}\summary_*.json` | hub_am 08:00 · hub_pm 16:30 (`--slot am\|pm --send [--weekend] [--warn]`) |
 | `board.py` · `board_parts.py` · `art_img.py` · `board_shot.py` | 보내는 리포트. 카드를 못 찍거나 사진 전송이 안 되면 글만, board가 깨지면 옛 형태(전체 자료 + 긴 문안)로 나감 | build_report가 import |
-| `full_report.py` · `full_macro.py` | 전체 자료 — 증권사 목표가 · 실적 · 투자자별 누적 · 유동성 모니터 그래프 등 | build_report가 import |
+| `full_report.py` · `full_themes.py` · `full_macro.py` | 전체 자료 — 증권사 목표가 · 실적 · 투자자별 누적 · 유동성 모니터 그래프 등 | build_report가 import |
 | `report_theme.py` | `GOLDEN_THEME` CSS — 원본 `..\..\VM-SPC_Core\scenario\render_risk.py`와 맞춘다 | full_report가 import |
 | `core_charts.py` | Core `results\scenario\risk_scenarios.html`(보유) · `screen.html`(신규)의 종목 칸을 잘라 전체 자료 탭에 넣음 | full_report가 import |
 | `signal_log.py` | 나간 참고 신호 → `results\signal_log.json`, 다음 거래일 결과 채우기(2_kr `themes.py` GROUPS를 import) | build_report `--send` 때 |
