@@ -18,9 +18,10 @@
   kr_calendar.py         국내 개장일 달력(KIS)
   vkospi.py              VKOSPI 일별(KIS)
   retail_etf.py          개인 쏠림 ETF 일봉 · 좌수(KIS)
-  futures_investor.py    코스피200 선물 투자자별 순매수(KIS, 그날 값을 매일 쌓음)
+  futures_investor.py    코스피200 선물 투자자별 순매수(KIS, 그날 값을 매일 쌓음) · futures_krx_import.py 과거분 합치기(손으로)
+  money_map.py           거래대금 지도
   (KIS 접속은 ../common/)
-  data/                  theme_extra/ · theme_shares.csv · retail_etf/ (git 제외)
+  data/                  theme_extra/ · theme_shares.csv · retail_etf/ · futures_investor.csv (git 제외)
   state/                 KIS 토큰 캐시(git 제외)
   .streamlit/secrets.toml  KIS 앱 키 두 줄(비밀 — 커밋 금지, BOM 없는 UTF-8)
 ```

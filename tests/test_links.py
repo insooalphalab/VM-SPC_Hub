@@ -9,7 +9,7 @@ from pathlib import Path
 HUB = Path(__file__).resolve().parent.parent
 CORE, GLOBAL = HUB.parent / "VM-SPC_Core", HUB.parent / "VM-SPC_Global"
 ROLES = [d for d in sorted(HUB.iterdir()) if d.is_dir() and d.name[:1].isdigit()]
-# 국내 · 미국 엔진에서 일부러 다르게 둔 파일(거래소 · 비용 · 화면 문구). 여기 없는 같은 이름 파일은 두 저장소가 똑같아야 한다.
+# 국내 · 미국 엔진에서 일부러 다르게 둔 파일(거래소 · 판정 기준 · 화면 문구 — 2026-12-24 사용자: 기준을 다르게 두려고 나눈 것). 여기 없는 같은 이름 파일은 두 저장소가 똑같아야 한다.
 DIFFER = {"core/kis_client.py", "core/v2_config.py", "vm_spc/build_index.py", "vm_spc/gate_decision.py", "vm_spc/labeling.py", "vm_spc/notify_telegram.py",
           "vm_predict/dash_champion.py", "vm_predict/v2_compute_engine.py", "vm_predict/v2_data_collector.py", "vm_predict/v2_etf_extras.py",
           "vm_predict/v2_render_dashboard.py", "vm_predict/v2_run.py", "pair_spc/pair_representativeness.py", "pair_spc/run_pair_spc.py"}

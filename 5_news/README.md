@@ -7,10 +7,10 @@
 
 ```
 5_news/
-  reports/               수집 · 정리 코드(Core reports/ 복사본 + news_digest)
+  reports/               수집 · 정리 코드
   dart_events/           Core 복사본: client.py(종목 이름 조회용)
   data/_reports/         텔레그램 원문 · 표(git 제외, 약 130MB) — Core가 정션으로 읽음
-  results/               날짜별 원문 Markdown · 시황 한 줄 · 뉴스 요약(git 제외)
+  results/               날짜별 원문 Markdown · 뉴스 요약(git 제외)
   state/                 텔레그램 로그인 세션(비밀 — 커밋 금지)
   .streamlit/secrets.toml  TELEGRAM_API_ID · TELEGRAM_API_HASH(비밀 — 커밋 금지)
 ```
@@ -35,4 +35,4 @@
 |---|---|
 | `data\_reports\` | `..\..\VM-SPC_Core\data\_reports`가 이리 오는 **정션** — Core 종목 칸 · 후보 화면 · 검증 스크립트. 폴더를 옮기거나 표 열 이름을 바꾸면 Core가 깨진다 |
 | `state\telegram_reports.session` | 로그인 세션 한 벌뿐. 두 곳이 동시에 쓰면 충돌 |
-| `reports\` · `core\` | Core `research\validate_hub_themes2.py`가 import |
+| `reports\` | Core `research\validate_hub_themes2.py`가 import |
