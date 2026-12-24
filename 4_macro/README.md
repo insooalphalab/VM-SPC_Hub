@@ -8,7 +8,7 @@
 ```
 4_macro/
   export_exchange.py         정리본 내보내기(본체 — 아래를 차례로 부름)
-  월간_매크로섹터분석.py      KIS_auto 복사본: 기본 수집 함수(collect_l1 · l2 · l3)
+  macro_sources.py       기본 수집 함수(collect_l1 · l2 · l3) — KIS_auto에서 쓰는 부분만
   kis_config.py              KIS_auto 복사본: .env 로더
   collect_ext.py             확장 수집(FRED · yfinance · ECOS · 관세청 약 120 시리즈)
   checklist.py               매크로 체크리스트 · 부담 점수
@@ -23,7 +23,7 @@
 | 파일 | 하는 일 | 실행 |
 |---|---|---|
 | `export_exchange.py` | 기본 수집 → `data\macro_daily.csv` · `memory_daily.csv`, 확장 · 체크리스트 · 모니터 · 외국인 시선을 돌려 `summary_am.json · .md` · `checklist.json` · `liquidity_monitor.json` · `foreign_view.json` + `latest.json` (key: rates · fx · oil · credit · memory · quarter · checklist · liquidity · foreign_view) | hub_am 07:15 (약 2분) |
-| `월간_매크로섹터분석.py` | `collect_l1_data` · `collect_l2_data` · `collect_l3_dram` (엑셀 · L4는 안 씀) | export · collect_ext가 import |
+| `macro_sources.py` | `collect_l1_data` · `collect_l2_data` · `collect_l3_dram` | export · collect_ext가 import |
 | `collect_ext.py` | `data\macro_ext.csv`(2000 – 누적, 평소엔 최근 400일) · `data\etf_shares.csv`(매일 한 줄) | export가 부름 (`--full`은 손으로) |
 | `checklist.py` | `CARDS` · `SPEC`으로 카드별 체크 · 부담 점수, `REF_CARDS`(AI 참고 카드, 점수 밖) · 직전 대비 · 괴리 · 같은 줄기 → `data\checklist.json`, 이력 `data\checklist_hist.json` | export가 부름 |
 | `liquidity_monitor.py` | 12개 지표 · 경보 · 등급별 신용 · `kr_state` · 텔레그램 문안 → `data\liquidity_monitor.json` | export가 부름 |

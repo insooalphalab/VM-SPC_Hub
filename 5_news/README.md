@@ -8,7 +8,6 @@
 ```
 5_news/
   reports/               수집 · 정리 코드(Core reports/ 복사본 + news_digest)
-  core/                  Core 복사본: v2_config · kis_client · kis_auth · secrets_loader
   dart_events/           Core 복사본: client.py(종목 이름 조회용)
   data/_reports/         텔레그램 원문 · 표(git 제외, 약 130MB) — Core가 정션으로 읽음
   results/               날짜별 원문 Markdown · 시황 한 줄 · 뉴스 요약(git 제외)
@@ -20,14 +19,13 @@
 
 | 파일 | 하는 일 | 실행 |
 |---|---|---|
-| `run.py` | 매일 수집 묶음: tg_collect · collect_web → parse · news · market_brief · market_actions · export_md | hub_am 07:15 · hub_pm 16:00 (`V2_DATA_DIR` = Core data) |
+| `run.py` | 매일 수집 묶음: tg_collect · collect_web → parse · news · market_actions · export_md | hub_am 07:15 · hub_pm 16:00 (`V2_DATA_DIR` = Core data) |
 | `news_digest.py` | 하루 요약(미국 · 국내 시황 제목 · 이슈 상위 · 리포트 · 보유 종목 기사 · 테마 언급) → `summary_am\|pm.json · .md` + `latest.json` | hub_am(`--slot am`, 월요일 `--since 토요일`) · hub_pm(`--slot pm`) |
 | `tg_collect.py` · `tg_client.py` | API 6채널 원문 → `data\_reports\raw\{채널}.jsonl` | run이 부름 |
 | `collect_web.py` | 웹 미리보기 2채널(habit4117 · krwatch) | run이 부름 |
 | `parse.py` | 리포트 요약 → `reports.csv`(의견 · 목표가 · 방향) | run이 부름 |
 | `news.py` | 기사 ↔ 종목 → `news.csv` | run이 부름 |
 | `market_actions.py` | 투자경고 등 → `market_actions.csv` | run이 부름 |
-| `market_brief.py` | 시황 한 줄 → `results\reports\market_brief.json` | run이 부름 |
 | `export_md.py` | 날짜별 원문 Markdown → `results\research_md\{날짜}\{채널}.md` | run이 부름 |
 | `tg_login.py` | 첫 로그인(사용자가 직접, 1회) | 손으로 |
 

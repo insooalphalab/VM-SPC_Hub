@@ -1,16 +1,9 @@
-"""한투 Open API 접근토큰 발급 + 파일 캐싱. (V1 kis_auth.py 와 동일 — 독립 구성을 위해 복사)
+"""한투 Open API 접근토큰 발급 + 파일 캐싱. (VM-SPC_Core core/kis_auth.py와 같음. 토큰은 역할 폴더마다 state/에 따로 둔다)
 
 접근토큰 발급은 5분당 1회로 제한된다(2023.10.27~). 호출마다 재발급하면 차단되므로
 발급된 토큰을 kis_token_cache.json 에 저장해 유효기간 동안 재사용한다.
 """
 from __future__ import annotations
-
-import sys as _sys
-from pathlib import Path as _Path
-_ROOT = _Path(__file__).resolve().parent.parent
-for _p in (_ROOT, _ROOT / "core", _ROOT / "vm_predict", _ROOT / "pair_spc"):
-    if str(_p) not in _sys.path:
-        _sys.path.insert(0, str(_p))
 
 import hashlib
 import json

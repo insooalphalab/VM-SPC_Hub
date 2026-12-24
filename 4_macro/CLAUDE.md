@@ -7,7 +7,7 @@
 방향 판단은 하지 않는다. 매크로가 국내 판단에 쓸모 있는지는 1 코어가 사전 등록해 검증한다(VM-SPC Core 로드맵에서 "해외 · 매크로"는 보류 항목이었다).
 
 ## 입력 · 원칙
-- 기본 수집은 `KIS_auto\월간_매크로섹터분석.py` · `kis_config.py` 복사본을 그대로 쓴다: `collect_l1_data()`(미국 10 · 30년 · VIX · 원/달러 · HY · BBB · 일본 10년) · `collect_l2_data()`(구리 · WTI · 금 · 달러인덱스 · 원/달러) · `collect_l3_dram()`(DRAM · NAND · GDDR 현물). 고친 곳은 일별 시리즈를 받는 인자 · 안 쓰는 키(NAVER · CUSTOMS)를 선택적으로 읽기뿐. 엑셀(`build_macro_excel`) · L4 섹터는 안 쓴다.
+- 기본 수집은 `macro_sources.py`(KIS_auto 월간_매크로섹터분석.py에서 쓰는 함수만 남긴 것, 2026-12-24) · `kis_config.py`: `collect_l1_data()`(미국 10 · 30년 · VIX · 원/달러 · HY · BBB · 일본 10년) · `collect_l2_data()`(구리 · WTI · 금 · 달러인덱스 · 원/달러) · `collect_l3_dram()`(DRAM · NAND · GDDR 현물). 엑셀 · 관세청 · L4 섹터는 뺐다(필요하면 KIS_auto 원본).
 - 원/달러 장기는 `..\..\VM-SPC_Core\data\_market\usdkrw_yahoo.csv`(2015 – ). 공개 원천 위주(KIS 안 씀).
 - 원천마다 갱신 시각이 달라 "가장 최근 값 + 그 값의 날짜"를 함께 적는다. 방향 판단 문구는 쓰지 않는다.
 - 키는 이 폴더 `.env`(FRED · ECOS · 관세청)에 사용자가 직접 넣는다(값을 옮겨 적지 않는다).

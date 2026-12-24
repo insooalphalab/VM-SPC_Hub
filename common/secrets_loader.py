@@ -1,18 +1,12 @@
-"""비밀값 로더: 환경변수 우선, 없으면 .streamlit/secrets.toml."""
+"""비밀값 로더: 환경변수 우선, 없으면 그 역할 폴더의 .streamlit/secrets.toml."""
 from __future__ import annotations
-
-import sys as _sys
-from pathlib import Path as _Path
-_ROOT = _Path(__file__).resolve().parent.parent
-for _p in (_ROOT, _ROOT / "core", _ROOT / "vm_predict", _ROOT / "pair_spc"):
-    if str(_p) not in _sys.path:
-        _sys.path.insert(0, str(_p))
 
 import os
 import tomllib
-from pathlib import Path
 
-SECRETS_PATH = Path(__file__).resolve().parent.parent / ".streamlit" / "secrets.toml"  # core/ 의 부모 = 프로젝트 루트
+from v2_config import ROOT
+
+SECRETS_PATH = ROOT / ".streamlit" / "secrets.toml"
 
 _PLACEHOLDER_MARK = "여기에"
 

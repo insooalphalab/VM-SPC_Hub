@@ -22,7 +22,6 @@
   signal_log.py          참고 신호 실전 기록
   track_retail_mom.py    9.332 월말 실전 추적
   alert.py               예약 실패 알림 한 줄
-  core/                  Core 복사본: secrets_loader
   vm_spc/                notify_telegram(글 · 사진 · 파일 보내기 — Core에서 보내기 부분만)
   results/               리포트 결과(git 제외)
   .streamlit/secrets.toml  텔레그램 봇 두 줄(비밀 — 커밋 금지)

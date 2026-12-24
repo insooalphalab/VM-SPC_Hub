@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT.parent / "common"))
 OUT = ROOT.parent / "exchange" / "2_kr_market" / "kr_calendar.json"
 KST = timezone(timedelta(hours=9))
 PATH, TR = "/uapi/domestic-stock/v1/quotations/chk-holiday", "CTCA0903R"

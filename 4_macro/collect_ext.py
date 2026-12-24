@@ -6,7 +6,7 @@
 
 - 기존 macro_daily.csv(리포트 숫자 · 분기 국면)는 건드리지 않는다. 같은 지표가 겹쳐도 여기 따로 둔다(원천 · 칸 이름 고정).
 - 월 · 주 단위 FRED 시리즈는 발표 날짜(관측일)에 값이 찍힌다 — 체크리스트는 "마지막 값 + 그 날짜"로 쓴다.
-- FRED 키는 평소 수집과 같은 방식(월간_매크로섹터분석의 FRED_API_KEY, 이 폴더 .env). 실패한 시리즈는 건너뛰고 옛 값은 유지.
+- FRED 키는 평소 수집과 같은 방식(macro_sources의 FRED_API_KEY, 이 폴더 .env). 실패한 시리즈는 건너뛰고 옛 값은 유지.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 import yfinance as yf
 
-import 월간_매크로섹터분석 as m
+import macro_sources as m
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 PATH = os.path.join(DATA, "macro_ext.csv")

@@ -1,5 +1,5 @@
 """
-4_macro 일별 정리본 — 월간_매크로섹터분석.py 수집 함수를 일별로 불러
+4_macro 일별 정리본 — macro_sources.py 수집 함수를 일별로 불러
   data/macro_daily.csv   (일별 누적, 열 = 지표)
   data/memory_daily.csv  (DRAMeXchange 현물가 스냅샷 누적)
   ../exchange/4_macro/{날짜}/summary_am.json · summary_am.md + latest.json
@@ -11,7 +11,7 @@ import os, re, sys, json
 from datetime import datetime, timezone, timedelta
 import pandas as pd
 
-import 월간_매크로섹터분석 as m
+import macro_sources as m
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")

@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT.parent / "common"))
 OUT = ROOT / "data" / "futures_investor.csv"
 CAL = ROOT.parent / "exchange" / "2_kr_market" / "kr_calendar.json"
 KST = timezone(timedelta(hours=9))

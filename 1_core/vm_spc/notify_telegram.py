@@ -11,7 +11,7 @@ from pathlib import Path
 
 import requests
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 from secrets_loader import get_secret  # noqa: E402
 
 log = logging.getLogger("vm_spc.notify_telegram")

@@ -12,12 +12,9 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "vm_spc"))
-from build_index import collect_rows  # noqa: E402  (core/ 경로도 여기서 잡힘)
-from v2_config import KST, load_baskets  # noqa: E402
-from v2_datastore import load_bars  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from global_results import KST, collect_rows, load_bars  # noqa: E402
 
-BASKETS = Path(r"C:\Users\USER\Desktop\New toy\VM-SPC_Global\basket_watchlist.json")
 OUT = ROOT.parent / "exchange" / "3_us_market"
 # us_close 에 싣는 것 — 지수는 Global에 지수 원자료가 없어 추종 ETF로 대신한다(다우는 없음)
 INDEX = {"SPY": "S&P500(SPY)", "QQQ": "나스닥100(QQQ)", "SOXX": "반도체(SOXX)"}
@@ -34,7 +31,7 @@ def last_move(basket: str, code: str):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    rows = collect_rows(None, load_baskets(BASKETS))
+    rows = collect_rows()
     dates = [r["etf_pred"]["date"] for r in rows if r["etf_pred"]]
     if not dates:
         print("Global 결과에 ETF 예측이 없습니다 — VM-SPC_Global 07:00 실행을 확인하세요.")

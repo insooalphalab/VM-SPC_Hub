@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT.parent / "common"))
 OUT = ROOT.parent / "exchange" / "2_kr_market" / "vkospi.csv"
 KST = timezone(timedelta(hours=9))
 PATH, TR, CODE = "/uapi/domestic-stock/v1/quotations/inquire-index-daily-price", "FHPUP02120000", "0503"

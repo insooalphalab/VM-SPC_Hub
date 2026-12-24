@@ -150,10 +150,3 @@ def page(body: str, css: str, title: str) -> str:
             f'<meta name="color-scheme" content="light"><title>{esc(title)}</title>'
             '<!-- 서체: Noto Sans KR (SIL OFL 1.1, 글자 추림) / 그림: 직접 그림 -->'
             f'<style>{font_css(text)}{css}</style></head><body>{body}</body></html>')
-
-
-def visible_chars(body: str) -> tuple[int, int]:
-    """(펼치지 않고 보이는 글자 수, 접힌 것까지) — 빈칸 제외."""
-    top = re.sub(r"</summary>.*?</details>", "</summary></details>", body, flags=re.S)
-    n = lambda x: len(re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", " ", x))))
-    return n(top), n(body)

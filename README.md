@@ -22,13 +22,14 @@ VM-Hub/
   3_us_market/                 미국 정리본(VM-SPC_Global 결과 읽기)
   4_macro/                     매크로 수집 · 체크리스트 · 모니터(원자료는 여기에만)
   5_news/                      텔레그램 수집(유일) · 뉴스 요약
+  common/                      역할 공용 코드: KIS 접속 · 비밀 읽기 · 위치(비밀 파일은 역할마다)
   exchange/                    역할 간 정리본(형식 문서만 커밋)
   docs/                        코드지도.html(저장소 5개 구조도, build_code_map.py로 다시 만듦) · 코드점검 기록
   scripts/                     예약 스크립트: hub_am · hub_pm · hub_month(.ps1 + 숨김 .vbs) · register_tasks.ps1
   logs/                        예약 실행 로그(git 제외)
 ```
 
-각 역할 폴더는 같은 모양이다: 맨 위에 그 역할 코드(`export_exchange.py`가 정리본을 내는 본체), `core\` · `vm_spc\` · `reports\` · `dart_events\` = 원본(VM-SPC_Core · Global · KIS_auto)에서 같은 구조로 복사한 코드, `data\` · `results\` · `state\` = 자동 생성물(git 제외), `.streamlit\secrets.toml` · `.env` = 그 역할에 필요한 키만(비밀).
+각 역할 폴더는 같은 모양이다: 맨 위에 그 역할 코드(`export_exchange.py`가 정리본을 내는 본체), `reports\` · `dart_events\` = VM-SPC_Core에서 옮겨 온 코드, KIS 접속 · 비밀 읽기는 역할 공용 `common\` 한 벌(비밀 파일은 역할 폴더마다 따로), `data\` · `results\` · `state\` = 자동 생성물(git 제외), `.streamlit\secrets.toml` · `.env` = 그 역할에 필요한 키만(비밀).
 
 **파일을 옮기지 않는다.** 예약 스크립트 · 역할끼리 · VM-SPC_Core 검증 스크립트가 경로를 직접 적어 읽는다. 무엇이 어디서 읽히는지는 각 역할 `README.md` "옮기지 말 것" 표.
 
@@ -37,9 +38,9 @@ VM-Hub/
 | 역할 | 하는 일 | 내보내는 것 | 출발점(복사 원본) |
 |---|---|---|---|
 | **1 코어** | 판단 · 최종 리포트 · 텔레그램(검증은 VM-SPC_Core 세션) | 아침 · 마감 리포트(HTML + 텔레그램), 참고 신호 · 9.332 실전 기록 | `VM-SPC_Core`의 vm_spc/notify_telegram.py · 화면은 `board.py`(배치 "차단기 보드", 그림체 "만화 잉크") |
-| **2 국내 시장** | 장세 · 대량 복귀일 · 규칙 충족 · 보유 상태 · 테마 흐름 · 수급 표시, 휴장일 · VKOSPI · 개인 쏠림 ETF | regime · candidates · holdings · themes · flow_flags · flows | `VM-SPC_Core` 결과 읽기 + core/(KIS) |
+| **2 국내 시장** | 장세 · 대량 복귀일 · 규칙 충족 · 보유 상태 · 테마 흐름 · 수급 표시, 휴장일 · VKOSPI · 개인 쏠림 ETF | regime · candidates · holdings · themes · flow_flags · flows | `VM-SPC_Core` 결과 읽기 + common/(KIS) |
 | **3 해외 시장** | 미국 지수 · 섹터 ETF 흐름 · 큰 움직임 | us_close · us_sectors · us_movers · etf_forecast | `VM-SPC_Global` |
-| **4 매크로** | 금리 · 환율 · 유가 · 신용 · 메모리 + 체크리스트 · 유동성 모니터 · 외국인 시선 | rates · fx · oil · credit · memory · quarter · checklist · liquidity · foreign_view | `KIS_auto/월간_매크로섹터분석.py` |
+| **4 매크로** | 금리 · 환율 · 유가 · 신용 · 메모리 + 체크리스트 · 유동성 모니터 · 외국인 시선 | rates · fx · oil · credit · memory · quarter · checklist · liquidity · foreign_view | `macro_sources.py`(KIS_auto에서) |
 | **5 뉴스** | 텔레그램 리서치 채널 수집 · 이슈 순위 · 주요 뉴스 10줄 · 테마 언급 | us_brief · kr_close · issues · reports · holdings_news · theme_news | `VM-SPC_Core/reports/` |
 
 판단 원칙: 2 – 5는 방향을 판단하지 않는다(데이터 + 서술). 1 코어만 판단하며, 검증 등급이 붙은 규칙만 판단에 쓰고 나머지는 "참고"로 리포트 아래쪽에 둔다.

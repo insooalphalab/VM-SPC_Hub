@@ -10,8 +10,7 @@ VM-SPC_Global이 07:00에 받은 미국 일봉 · 예측을 읽어 미국 마감
   export_exchange.py     정리본 내보내기(본체)
   us_themes.py           미국 섹터 흐름 · 국내 연관 테마(KR_LINK)
   backfill_history.py    과거 일봉 백필(한 번 실행함 — 새 종목 더할 때만)
-  core/                  Global 복사본: v2_config · v2_datastore
-  vm_spc/                Global 복사본: build_index(collect_rows)
+  global_results.py      Global 결과 · 일봉 읽기(collect_rows · load_bars) — 2026-12-24 복사본 3개를 한 파일로
 ```
 
 데이터 · 비밀 폴더가 없다 — 데이터는 `..\..\VM-SPC_Global\data`를 읽기만 한다.

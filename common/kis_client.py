@@ -1,21 +1,7 @@
-"""한투 Open API 클라이언트: 호출 간격 제한(RateLimitedCaller) + 일봉 조회.
-
-V1(kis_client.py)에서 수급(investor flow) 조회를 뺀 버전 — V2는 Stage1 이 일봉(FHKST03010100)
-하나로만 센서·타겟을 수집한다(설계문서 섹션 1 "데이터 파이프라인 단순화" 결정).
-
-  python kis_client.py verify [바스켓이름]   # basket_watchlist.json 의 종목코드↔종목명 검증
-"""
+"""한투 Open API 클라이언트: 호출 간격 제한(RateLimitedCaller) + 일봉 · ETF 조회. VM-SPC_Core core/kis_client.py에서 허브가 쓰는 부분."""
 from __future__ import annotations
 
-import sys as _sys
-from pathlib import Path as _Path
-_ROOT = _Path(__file__).resolve().parent.parent
-for _p in (_ROOT, _ROOT / "core", _ROOT / "vm_predict", _ROOT / "pair_spc"):
-    if str(_p) not in _sys.path:
-        _sys.path.insert(0, str(_p))
-
 import logging
-import sys
 import time
 from datetime import date, timedelta
 
@@ -27,8 +13,6 @@ log = logging.getLogger(__name__)
 
 DAILY_PATH = "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice"
 DAILY_TR = "FHKST03010100"                     # 일봉: 1콜 최대 100건
-STOCKINFO_PATH = "/uapi/domestic-stock/v1/quotations/search-stock-info"
-STOCKINFO_TR = "CTPF1002R"                     # 상품기본조회(종목명·업종) — 종목코드 검증용
 NAV_DAILY_PATH = "/uapi/etfetn/v1/quotations/nav-comparison-daily-trend"
 NAV_DAILY_TR = "FHPST02440200"                 # ETF NAV 비교추이(일): 1콜 최대 100건, 과거 구간 지정 가능
 ETF_PRICE_PATH = "/uapi/etfetn/v1/quotations/inquire-price"
@@ -151,45 +135,3 @@ def fetch_etf_listed_shares(caller: RateLimitedCaller, code: str) -> float | Non
     """ETF 현재 상장좌수(설정·환매로 변함). 과거 이력 API 가 없어 매일 스냅샷으로 쌓는다."""
     body = caller.get(ETF_PRICE_PATH, ETF_PRICE_TR, {"fid_cond_mrkt_div_code": "J", "fid_input_iscd": code})
     return to_float((body.get("output") or {}).get("lstn_stcn"))
-
-
-def fetch_stock_name(caller: RateLimitedCaller, code: str) -> str:
-    """종목코드 → KIS 등록 종목약명 (없는 코드면 KISError)."""
-    body = caller.get(STOCKINFO_PATH, STOCKINFO_TR, {"PRDT_TYPE_CD": "300", "PDNO": code})
-    name = (body.get("output") or {}).get("prdt_abrv_name")
-    if not name:
-        raise KISError(f"{code}: 종목명 없음(존재하지 않는 코드?)")
-    return name
-
-
-def _norm_name(s: str) -> str:
-    return "".join(ch for ch in s.lower() if ch.isalnum())
-
-
-def _verify(basket_name: str | None) -> int:
-    from v2_config import get_basket, basket_codes
-    basket = get_basket(basket_name)
-    targets = basket_codes(basket)
-    caller, bad = RateLimitedCaller(), 0
-    for code, name in targets.items():
-        try:
-            real = fetch_stock_name(caller, code)
-        except Exception as e:
-            print(f"[조회실패] {code} ({name}): {e}")
-            bad += 1
-            continue
-        a, b = _norm_name(name), _norm_name(real)
-        ok = a in b or b in a
-        bad += not ok
-        print(f"[{'OK' if ok else '불일치'}] {code}  목록={name}  KIS={real}")
-    print()
-    print(f"바스켓 '{basket['name']}' 총 {len(targets)}종목 중 문제 {bad}건")
-    return 1 if bad else 0
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) >= 2 and sys.argv[1] == "verify":
-        sys.exit(_verify(sys.argv[2] if len(sys.argv) > 2 else None))
-    else:
-        print(__doc__)

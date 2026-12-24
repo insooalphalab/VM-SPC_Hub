@@ -75,10 +75,6 @@ CK_SHORT = {"1": "물가", "2": "정책 · 장기금리", "3": "신용", "4": "�
             "7": "에너지", "8": "환율", "9": "위험 온도", "10": "반도체 · AI", "11": "한국 금리 · 신용", "12": "경기 · 불확실성", "15": "AI 투자 · 인프라", "16": "AI · 저신용 신용"}
 
 
-def _ck_high(ck: dict) -> list[str]:
-    return [CK_SHORT.get(k["no"], k["title"]) for k in ck["cards"] if k["grade"] == "R"]
-
-
 def _ck_level(ck: dict) -> str:
     lv = ck.get("level")
     return {"높음": "부담 높음", "낮음": "부담 낮음", "중간": "부담 중간"}.get(lv, "")

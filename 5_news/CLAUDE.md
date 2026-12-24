@@ -14,7 +14,7 @@
 - 보유 · 관심 종목: `..\..\VM-SPC_Core\scenario_targets.json`
 
 ## 정리본 형식 · 원칙
-- Core `reports\` · `core\` · `dart_events\client.py` 복사본을 그대로 쓴다. 데이터 위치는 환경변수 `V2_DATA_DIR` = Core data(종목 이름 · 일봉 읽기), 결과(`results_dir()`)는 이 폴더 `results\`. `news_digest.py` `my_news()`만 `..\..\VM-SPC_Core\scenario_targets.json`을 직접 읽게 고쳤다.
+- `reports\` · `dart_events\client.py`는 Core에서 옮겨 온 코드, KIS · 비밀 읽기는 `..\common\`(허브 공용). 데이터 위치는 환경변수 `V2_DATA_DIR` = Core data(종목 이름 · 일봉 읽기), 결과(`results_dir()`)는 이 폴더 `results\`. `news_digest.py` `my_news()`만 `..\..\VM-SPC_Core\scenario_targets.json`을 직접 읽게 고쳤다.
 - 출력은 10줄 안: 미국 시황 제목 1 · 국내 마감 시황 제목 1 · 오늘의 이슈 상위 5 · 리포트 1줄 · 보유 종목 기사 최대 3 (key: us_brief · kr_close · issues · reports · holdings_news · theme_news), 아침 · 마감 두 번(am · pm).
 - 이슈 순위 = 여러 채널이 같은 이슈를 다뤘는지(채널 수) + 글 무게. 리포트 채널(butler_works · ked_epic_ai 리포트 요약)은 이슈에서 빼고 "리포트" 줄로, 여러 이슈를 담은 긴 글은 이슈마다 1 ÷ 이슈 수, 대표 제목은 이슈 이름이 제목에 직접 들어간 글에서만, 너무 넓은 단어(실적 · AI · 반도체 · 메모리 · 바이오) · 증권사 이름은 이슈로 세지 않는다.
 - 채널을 더하려면 사용자가 주소를 준다.

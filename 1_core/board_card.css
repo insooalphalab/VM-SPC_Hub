@@ -1,14 +1,64 @@
 /* 텔레그램 요약 카드(540x675을 2배로 찍음) — board.css 위에 덧씌움 */
-body{background:var(--card)}main{max-width:none;width:540px;height:675px;padding:0;display:flex;flex-direction:column}
-.alert{padding:18px 24px 16px}.alert .a1{font-size:24px}.alert .a1 small{font-size:17px}.alert .a1 .px{font-size:20px}.alert h1{font-size:52px;margin:4px 0 0}.alert .bd{font-size:17px}.alert .bd svg{width:20px;height:20px}
-.cr{padding:12px 24px;border-bottom:1px solid var(--line);font-size:19px;display:flex;align-items:center;gap:10px}.cr:last-of-type{border:0}.cr .bd{margin-left:auto;font-size:15px}
-.cg{padding:14px 24px 12px;border-bottom:1px solid var(--line)}.cg .gt .big{font-size:36px}.cg .gt .sub{font-size:18px}.cg .gt .n{font-size:17px}.cg .gt .n b{font-size:36px}.cg .gate{width:400px;margin:0 auto}
-.ct{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;padding:14px 24px;font-size:20px}.ct div{display:flex;justify-content:space-between;font-weight:700}.ct b{font-weight:900}.ct i{font-style:normal;font-size:16px;color:var(--mut);font-weight:500}
-.cf{margin-top:auto;padding:10px 24px 14px;font-size:16px;color:var(--mut);display:flex;justify-content:space-between}
-.cg2{padding:12px 24px;border-bottom:1px solid var(--line)}.cg2 .t{font-size:16px;color:var(--mut);font-weight:600;margin-bottom:6px}.cg2 .us{margin:0}.cg2 .us div{font-size:17px;padding:12px 14px}.cg2 .us b{font-size:28px}.cg2 .mc{font-size:15px;margin-top:12px}.cg2 .mc b{font-size:20px}
-.cs{font-size:18px;line-height:1.35;padding:3px 0;display:grid;grid-template-columns:182px 1fr;gap:10px}.cs span{color:var(--mut)}.cs b{font-weight:800}
-.ch1{padding:18px 24px 14px;border-bottom:1px solid var(--line);font-size:30px;font-weight:900;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:baseline}.ch1 small{font-size:17px;font-weight:600;color:var(--mut);letter-spacing:0}
-.hero{margin:0;border-bottom:3px solid var(--ink)}section>.hero:first-child{margin:0}.hero .tx{padding:18px 24px 0}.hero .big{font-size:42px;line-height:1.15}.hero .sub{font-size:19px}.hero .n{font-size:17px}.hero .n b{font-size:38px}.hero .as{width:94%;margin:4px auto 8px}
-.ct div{align-items:center;gap:9px}.ct div b{margin-left:auto}.ct{gap:2px 28px}.bx10{display:inline-flex;margin-left:4px}.bx10 .ar{margin-left:-3px}.us .ar{transform:scale(1.35);transform-origin:right top;right:10px;top:10px}.ch1 .ar{margin:-8px 0}.alert .a1{font-size:26px;gap:0 12px}.alert .a1 small{font-size:18px}.alert .a1 .px{font-size:24px}.alert h1{margin:6px 0 0;line-height:1.15}
-main{padding:0}section,.alert{border:0;border-radius:0;box-shadow:none;margin:0}.alert{border-bottom:3px solid var(--ink)}.cr{border-bottom:2px solid var(--ink)!important}.cg2,.ch1{border-bottom:2px solid var(--ink)}.cf{border:0}.hero:last-child{margin:0}.hero .big{letter-spacing:-.04em}.dw{border:0;border-bottom:2px solid var(--ink);border-radius:0;margin:0}.ch1{background:#FFFBF0}
-main>*{flex:none}.cf{margin-top:auto}
+
+/* 바탕 · 글자 */
+body{background:var(--card)}
+main{max-width:none;width:540px;height:675px;display:flex;flex-direction:column;padding:0}
+main>*{flex:none}
+
+/* 칸(만화 테두리) · 제목 · 표 */
+section>.hero:first-child{margin:0}
+section{border:0;border-radius:0;box-shadow:none;margin:0}
+.dw{border:0;border-bottom:2px solid var(--ink);border-radius:0;margin:0}
+
+/* 청산 배너 · 경고 */
+.alert .bd{font-size:17px}
+.alert .bd svg{width:20px;height:20px}
+.alert .a1{font-size:26px;gap:0 12px}
+.alert .a1 small{font-size:18px}
+.alert .a1 .px{font-size:24px}
+.alert h1{font-size:52px;margin:6px 0 0;line-height:1.15}
+.alert{padding:18px 24px 16px;border:0;border-radius:0;box-shadow:none;margin:0;border-bottom:3px solid var(--ink)}
+
+/* 차단기 장면 · 후보 */
+.cg{padding:14px 24px 12px;border-bottom:1px solid var(--line)}
+.cg .gt .big,.cg .gt .n b{font-size:36px}
+.cg .gt .sub{font-size:18px}
+.cg .gt .n,.hero .n{font-size:17px}
+.cg .gate{width:400px;margin:0 auto}
+.cg2 .t{font-size:16px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.cg2 .us,.hero:last-child{margin:0}
+.cg2 .us div{font-size:17px;padding:12px 14px}
+.cg2 .us b{font-size:28px}
+.cg2 .mc{font-size:15px;margin-top:12px}
+.cg2 .mc b{font-size:20px}
+.hero{margin:0;border-bottom:3px solid var(--ink)}
+.hero .tx{padding:18px 24px 0}
+.hero .sub{font-size:19px}
+.hero .n b{font-size:38px}
+.hero .as{width:94%;margin:4px auto 8px}
+.cg2{padding:12px 24px;border-bottom:2px solid var(--ink)}
+.hero .big{font-size:42px;line-height:1.15;letter-spacing:-.04em}
+
+/* 보유 · 관심 */
+.bx10{display:inline-flex;margin-left:4px}
+.bx10 .ar{margin-left:-3px}
+
+/* 해외 · 뉴스 · 신호 · 매크로 */
+.us .ar{transform:scale(1.35);transform-origin:right top;right:10px;top:10px}
+
+/* 카드 */
+.cr:last-of-type{border:0}
+.cr .bd{margin-left:auto;font-size:15px}
+.ct b{font-weight:900}
+.ct i{font-style:normal;font-size:16px;color:var(--mut);font-weight:500}
+.cs{font-size:18px;line-height:1.35;padding:3px 0;display:grid;grid-template-columns:182px 1fr;gap:10px}
+.cs span{color:var(--mut)}
+.cs b{font-weight:800}
+.ch1 small{font-size:17px;font-weight:600;color:var(--mut);letter-spacing:0}
+.ct div{display:flex;justify-content:space-between;font-weight:700;align-items:center;gap:9px}
+.ct div b{margin-left:auto}
+.ct{display:grid;grid-template-columns:1fr 1fr;padding:14px 24px;font-size:20px;gap:2px 28px}
+.ch1 .ar{margin:-8px 0}
+.cr{padding:12px 24px;font-size:19px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink)!important}
+.ch1{padding:18px 24px 14px;font-size:30px;font-weight:900;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);background:#FFFBF0}
+.cf{padding:10px 24px 14px;font-size:16px;color:var(--mut);display:flex;justify-content:space-between;border:0;margin-top:auto}

@@ -11,7 +11,7 @@
 - VM-SPC_Global의 `CLAUDE.md` · `VM-SPC_Global_설계.md`에 그쪽 원칙과 기술 주의사항이 있다(PowerShell BOM, VBS 숨김 실행, KIS 토큰 5분 1회 등).
 
 ## 원칙
-- Global 코드를 복사해 그대로 쓴다(`vm_spc\build_index.py` · `core\v2_config.py` · `core\v2_datastore.py`). 위치는 코드 수정 없이 환경변수 `V2_RESULTS_DIR` · `V2_DATA_DIR`(Global, 읽기만), 바스켓 목록은 Global `basket_watchlist.json`을 경로로 읽기만(복사 · 커밋 금지). `build_index.collect_rows()`가 ETF 예측 · 구성종목 신호를 모아 준다.
+- Global에서 가져온 코드는 `global_results.py` 한 파일이다(build_index · v2_datastore · v2_config에서 쓰는 부분만, 2026-12-24). 위치는 환경변수 `V2_RESULTS_DIR` · `V2_DATA_DIR`(없으면 옆 폴더 VM-SPC_Global, 읽기만), 바스켓 목록은 Global `basket_watchlist.json`을 경로로 읽기만(복사 · 커밋 금지). `collect_rows()`가 ETF 예측 · 구성종목 신호를 모아 준다.
 - KIS는 부르지 않는다(Global이 07:00에 받은 것을 읽음). 야간선물은 원천이 없어 항목 없이 notes에 적는다. SOXX · TSM · ACWI 같은 비교 지수 매일 갱신은 나중 결정.
 - 파일 구성은 `README.md`.
 

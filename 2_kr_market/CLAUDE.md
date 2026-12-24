@@ -45,7 +45,7 @@
 ## 국내 개장일 달력 (2026-10-12 사용자 결정)
 - `kr_calendar.py`: KIS 국내휴장일조회(`/uapi/domestic-stock/v1/quotations/chk-holiday`, CTCA0903R)를 불러 `..\exchange\2_kr_market\kr_calendar.json`(날짜 → 개장 여부)으로 캐시. 앞으로 14일이 있으면 부르지 않음.
 - 실행: hub_am.ps1이 07:20 뒤에(Global 07:00 KIS 호출과 10분 넘게 간격). 실패해도 0으로 끝남 — 1_core는 달력이 없으면 토 · 일 규칙만 쓴다.
-- 복사 파일: VM-SPC_Core `core\` kis_auth · kis_client · secrets_loader · v2_config → 이 폴더 `core\`(수정 없음). 비밀: 이 폴더 `.streamlit\secrets.toml`에 KIS_APP_KEY · KIS_APP_SECRET 두 줄(사용자가 넣음, 커밋 금지). 토큰 캐시는 이 폴더 `state\`.
+- KIS 접속 코드는 `..\common\`(kis_auth · kis_client · secrets_loader · v2_config, 2026-12-24부터 허브 공용 한 벌). 비밀: 이 폴더 `.streamlit\secrets.toml`에 KIS_APP_KEY · KIS_APP_SECRET 두 줄(사용자가 넣음, 커밋 금지). 토큰 캐시는 이 폴더 `state\`.
 
 ## 선물 투자자별 (2026-10-21 사용자 가설 — "선물 · 현물의 외인 · 기관 · 개인 흐름이 크로스하거나 같이 갈 때")
 - `futures_investor.py`: KIS 시장별 투자자매매동향(시세, FHPTJ04030000)에 시장 `K2I` · 업종 `F001`을 넣으면 코스피200 선물 투자자별 순매수(계약 수 · 대금)가 나온다. **그날 값만** 주고 과거 일별은 없음 → hub_pm(15:50 뒤 · 휴장일 아님)에서 하루 한 줄씩 `data\futures_investor.csv`에 쌓는다. 시장별 투자자(일별, FHPTJ04040000)는 선물 코드를 받지 않음(시험함).

@@ -8,7 +8,7 @@ from __future__ import annotations
 import sys as _sys
 from pathlib import Path as _Path
 _ROOT = _Path(__file__).resolve().parent.parent
-for _p in (_ROOT, _ROOT / "core", _ROOT / "reports", _ROOT / "dart_events"):
+for _p in (_ROOT, _ROOT.parent / "common", _ROOT / "reports", _ROOT / "dart_events"):
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 
@@ -24,7 +24,6 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     import collect_web
-    import market_brief
     import news
     import parse
     import tg_collect
@@ -52,7 +51,6 @@ def main() -> int:
     df = parse.build()
     log.info("리포트 %d건", len(df))
     log.info("뉴스 종목 연결 %d건", len(news.build()))
-    log.info("시황 한 줄: %s", market_brief.build())
     import market_actions
     log.info("시장조치 %d건, 지금 걸려 있음 %d종목", len(market_actions.build()), len(market_actions.active()))
     # 여론 점수(sentiment) · 섹터 리포트 흐름 페이지(render)는 뺌 — 쓰는 곳 없음(2026-10-10 사용자: 허브 리포트만 씀)

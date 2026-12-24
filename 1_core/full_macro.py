@@ -293,8 +293,6 @@ def _html_liquidity(r: dict) -> list[str]:
 FV_COLOR = {"한국 EWY": "#e5484d", "대만 EWT": "#30a46c", "나스닥 QQQ": "#3e63dd", "브라질 EWZ": "#f76b15",
             "인도 INDA": "#8b8d98", "일본 EWJ": "#ab4aba", "신흥국 EEM": "#ffc53d",
             "코스피": "#e5484d", "닛케이": "#ab4aba", "대만 가권": "#30a46c", "항셍": "#8b8d98", "상해": "#ffc53d"}
-FV_VERDICT_COLOR = {"한국 최약세": "var(--dn)", "괴리": "var(--warn)", "한국만 과도 매도": "var(--dn)", "발동 — 외국인 자금 이탈 가능성": "var(--warn)",
-                    "발동": "var(--warn)", "아직 아님": "var(--up)", "원화 강세": "var(--tx)", "원화 약세": "var(--dn)"}
 
 
 def _fmt_usd(m) -> str:

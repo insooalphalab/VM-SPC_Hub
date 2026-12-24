@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT.parent / "common"))
 import themes as th  # noqa: E402
 
 EXTRA = ROOT / "data" / "theme_extra"

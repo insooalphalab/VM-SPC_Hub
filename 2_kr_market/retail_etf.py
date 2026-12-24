@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "core"))
+sys.path.insert(0, str(ROOT.parent / "common"))
 OUT = ROOT / "data" / "retail_etf"
 ETFS = {"122630": "KODEX 레버리지", "252670": "KODEX 200선물인버스2X", "114800": "KODEX 인버스",
         "233740": "KODEX 코스닥150레버리지", "251340": "KODEX 코스닥150선물인버스", "069500": "KODEX 200"}
