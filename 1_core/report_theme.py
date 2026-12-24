@@ -1,4 +1,4 @@
-"""리포트 디자인 — VM-SPC_Core scenario/render_risk.py 의 GOLDEN_THEME 을 그대로 복사(2026-10-10). 고치지 말고 원본과 맞춘다."""
+"""리포트 디자인 — VM-SPC_Core scenario/risk_page.py 의 GOLDEN_THEME 을 그대로 복사(2026-10-10). 고치지 말고 원본과 맞춘다."""
 
 GOLDEN_THEME = r"""<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">

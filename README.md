@@ -25,6 +25,7 @@ VM-Hub/
   common/                      역할 공용 코드: KIS 접속 · 비밀 읽기 · 위치(비밀 파일은 역할마다)
   exchange/                    역할 간 정리본(형식 문서만 커밋)
   docs/                        코드지도.html(저장소 5개 구조도, build_code_map.py로 다시 만듦) · 코드점검 기록
+  tests/                       시험(규칙 · 연결 · 짝 코드) — code-check run이 돌림
   scripts/                     예약 스크립트: hub_am · hub_pm · hub_month(.ps1 + 숨김 .vbs) · register_tasks.ps1
   logs/                        예약 실행 로그(git 제외)
 ```

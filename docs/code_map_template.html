@@ -21,17 +21,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 header,.bar,main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{padding-block:18px 10px;max-width:1500px;margin:0 auto}
+header{padding-block:18px 10px;max-width:1860px;margin:0 auto}
 h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:13.5px;margin:0}
-.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;max-width:1500px;margin:0 auto;padding-block:6px 10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--rule)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;max-width:1860px;margin:0 auto;padding-block:6px 10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--rule)}
 .tabs{display:flex;gap:2px;flex-wrap:wrap}
 .tabs button{font:inherit;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;color:var(--mute);cursor:pointer;min-height:40px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
 input[type=search]{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);min-width:200px;flex:1 1 200px;max-width:340px}
 label.tg{font-size:13.5px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
 .stats{margin-left:auto;font-size:12.5px;color:var(--mute)}
-main{max-width:1500px;margin:0 auto;padding-block:12px 40px}
+main{max-width:1860px;margin:0 auto;padding-block:12px 40px}
 .view[hidden]{display:none}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
 @media (max-width:980px){.layout{grid-template-columns:1fr}}
@@ -126,12 +126,13 @@ code,.cmd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:
     <button role="tab" data-v="tangle" aria-selected="false">꼬인 곳</button>
   </div>
   <input type="search" id="q" placeholder="파일 이름 · 역할 검색 (예: 리포트, 수급, kis_client)" aria-label="검색">
-  <label class="tg" id="bandLabel" hidden><input type="checkbox" id="showBand"> 검증 스크립트 · 멈춘 원본도 보기</label>
+  <label class="tg" id="bandLabel" hidden><input type="checkbox" id="showBand"> 예약 밖 · 시험 · 검증 · 멈춘 원본도 보기</label>
+  <label class="tg" id="lineLabel" hidden><input type="checkbox" id="showLine"> 선 모두 보기</label>
   <span class="stats" id="stats"></span>
 </div>
 <main>
   <section class="view" id="v-home">
-    <p class="hint" style="margin:0 0 12px">저장소 다섯 개를 역할로 나눈 상자입니다. 상자를 누르면 안의 파일이 펼쳐지고, 파일을 누르면 무엇과 이어지는지 보입니다. 파일 옆 시각은 그 코드를 쓰는 예약 작업입니다.</p>
+    <p class="hint" style="margin:0 0 12px">저장소를 역할로 나눈 상자입니다. 상자를 누르면 안의 파일이 펼쳐지고, 파일을 누르면 무엇과 이어지는지 보입니다. 파일 옆 시각은 그 코드를 쓰는 예약 작업입니다.</p>
     <div class="areas" id="areas"></div>
   </section>
   <section class="view" id="v-graph" hidden>
@@ -139,7 +140,7 @@ code,.cmd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:
       <div>
         <div class="canvas" id="canvas"></div>
         <div class="legend" id="legend"></div>
-        <p class="hint">상자를 누르면 그 코드가 <b>쓰는 것</b>(진한 선)과 그 코드를 <b>쓰는 곳</b>(붉은 선)만 남습니다. 점선은 예약 스크립트가 실행하거나 결과 파일을 읽고 쓰는 관계, 실선은 코드끼리 가져다 쓰는(import) 관계입니다. 빈 곳을 누르면 처음으로.</p>
+        <p class="hint">윗줄은 시세를 받아 계산하는 쪽, 아랫줄은 정리해서 리포트로 보내는 쪽입니다. 매일 예약에서 닿는 코드만 보이고, 미국(Global) 쪽에서 국내(Core)와 똑같은 파일은 접었습니다. 상자를 누르면 그 코드가 <b>쓰는 것</b>(진한 선)과 그 코드를 <b>쓰는 곳</b>(붉은 선)만 남습니다. 점선은 예약 스크립트가 실행하거나 결과 파일을 읽고 쓰는 관계, 실선은 코드끼리 가져다 쓰는(import) 관계입니다. 빈 곳을 누르면 처음으로.</p>
       </div>
       <aside id="panel" aria-live="polite"></aside>
     </div>
@@ -166,38 +167,41 @@ D.nodes.forEach(n => {
 });
 const uses = id => E.filter(e => e.a === id), usedBy = id => E.filter(e => e.b === id);
 
-let showBand = false, sel = null, q = "", hiddenG = new Set();
+let showBand = false, showLine = false, sel = null, q = "", hiddenG = new Set();
 try { showBand = localStorage.getItem("vmhub_codemap_band2") === "1"; } catch (e) {}
 document.getElementById("showBand").checked = showBand;
 
 // ---------- 관계도 ----------
-const CW = 196, BW = 176, BH = 34, GAP = 8, TOP = 56, PADX = 16;
+const CW = 196, BW = 176, BH = 34, GAP = 8, HEAD = 48, PADX = 16, PERCOL = 9;
+const isBand = n => G[n.group].place === "band";
+// 평소에는 예약에서 닿는 코드만. 고른 상자와 그 이웃은 언제나 보인다
+function shown(n, near) {
+  if (hiddenG.has(n.group)) return false;
+  if (showBand || near.has(n.id)) return true;
+  return !isBand(n) && (n.state === "auto" || n.state === "data") && !n.twin && !/(\.vbs|__init__\.py)$/.test(n.id);
+}
 function layout() {
-  const pos = {};
-  const cols = D.groups.filter(g => g.place === "col");
-  let maxY = 0;
-  cols.forEach((g, i) => {
-    const items = D.nodes.filter(n => n.group === g.id && !hiddenG.has(g.id));
-    items.forEach((n, j) => { pos[n.id] = {x: PADX + i * CW, y: TOP + j * (BH + GAP)}; });
-    maxY = Math.max(maxY, TOP + items.length * (BH + GAP));
-  });
-  let bandTop = maxY + 50, bandH = 0;
-  if (showBand) {
-    const bands = D.groups.filter(g => g.place === "band" && D.nodes.some(n => n.group === g.id));
-    let x = 0;
-    bands.forEach(g => {
-      const items = D.nodes.filter(n => n.group === g.id && !hiddenG.has(g.id));
-      const perCol = Math.max(1, Math.ceil(items.length / Math.min(cols.length, Math.ceil(items.length / 6))));
-      const nCols = Math.ceil(items.length / perCol) || 1;
-      if (x + nCols > cols.length) { x = 0; bandTop += bandH + 50; bandH = 0; }
-      g._x = x; g._y = bandTop;
-      items.forEach((n, j) => { pos[n.id] = {x: PADX + (x + Math.floor(j / perCol)) * CW, y: bandTop + 26 + (j % perCol) * (BH + GAP)}; });
-      bandH = Math.max(bandH, 26 + perCol * (BH + GAP));
-      x += nCols;
+  const pos = {}, heads = [], near = new Set();
+  const WIDE = Math.max(2, Math.floor(((document.getElementById("canvas").clientWidth || 1400) - PADX * 2 + CW - BW) / CW));   // 화면 폭에 들어가는 단 수
+  if (sel) { near.add(sel); uses(sel).forEach(e => near.add(e.b)); usedBy(sel).forEach(e => near.add(e.a)); }
+  let y = 14, maxX = 0;
+  ["calc", "hub", "band"].forEach(place => {
+    let x = 0, rowH = 0;
+    D.groups.filter(g => g.place === place).forEach(g => {
+      const all = D.nodes.filter(n => n.group === g.id), items = all.filter(n => shown(n, near));
+      if (!items.length) return;
+      const per = place === "band" ? Math.max(PERCOL, Math.ceil(items.length / WIDE)) : PERCOL;
+      const n = Math.ceil(items.length / per);
+      if (x && x + n > WIDE) { y += rowH + 26; x = 0; rowH = 0; }
+      const rows = Math.ceil(items.length / n);                 // 여러 단이면 단마다 길이를 고르게
+      heads.push({g, x: PADX + x * CW, y, n, rows, hidden: all.length - items.length, twins: showBand ? 0 : all.filter(m => m.twin && !items.includes(m)).length});
+      items.forEach((m, j) => { pos[m.id] = {x: PADX + (x + Math.floor(j / rows)) * CW, y: y + HEAD + (j % rows) * (BH + GAP)}; });
+      rowH = Math.max(rowH, HEAD + rows * (BH + GAP) + 16);
+      x += n; maxX = Math.max(maxX, x);
     });
-    maxY = bandTop + bandH;
-  }
-  return {pos, w: PADX * 2 + cols.length * CW - (CW - BW), h: maxY + 20, cols};
+    if (rowH) y += rowH + 26;
+  });
+  return {pos, heads, w: PADX * 2 + maxX * CW - (CW - BW), h: y};
 }
 function edgePath(p, q2) {
   const ax = p.x + BW, ay = p.y + BH / 2, bx = q2.x, by = q2.y + BH / 2;
@@ -214,17 +218,17 @@ function drawGraph() {
   const on = new Set(), inn = new Set();
   if (sel) { uses(sel).forEach(e => on.add(e.b)); usedBy(sel).forEach(e => inn.add(e.a)); }
   let s = `<svg width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="코드 관계도" id="svg">`;
-  L.cols.forEach((g, i) => {
-    const x = PADX + i * CW;
-    s += `<rect class="lane" x="${x - 6}" y="8" width="${BW + 12}" height="${L.h - 16}" rx="12" opacity=".55"/>`;
-    s += `<rect x="${x}" y="14" width="${BW}" height="4" rx="2" fill="${col(g.id)}"/>`;
-    s += `<text class="colhead" x="${x}" y="34">${esc(g.label)}</text><text class="colsub" x="${x}" y="48">${esc(g.desc.slice(0, 17))}${g.desc.length > 17 ? "…" : ""}</text>`;
-  });
-  if (showBand) D.groups.filter(g => g.place === "band" && g._y != null).forEach(g => {
-    s += `<text class="colhead" x="${PADX + g._x * CW}" y="${g._y + 14}" fill="${col(g.id)}">${esc(g.label)}</text>`;
+  L.heads.forEach(h => {
+    const w = h.n * CW - (CW - BW), g = h.g, room = h.n > 1 ? 60 : 24;
+    const rest = h.twins ? `Core와 같은 ${h.twins}개 접음` : h.hidden ? `${h.hidden}개 접음` : "";
+    s += `<rect class="lane" x="${h.x - 6}" y="${h.y - 6}" width="${w + 12}" height="${HEAD + h.rows * (BH + GAP) + (rest ? 16 : 0) + 4}" rx="12" opacity=".55"/>`;
+    s += `<rect x="${h.x}" y="${h.y}" width="${w}" height="4" rx="2" fill="${col(g.id)}"/>`;
+    s += `<text class="colhead" x="${h.x}" y="${h.y + 20}">${esc(g.label)}</text><text class="colsub" x="${h.x}" y="${h.y + 35}">${esc(g.desc.slice(0, room))}${g.desc.length > room ? "…" : ""}</text>`;
+    if (rest) s += `<text class="colsub" x="${h.x}" y="${h.y + HEAD + h.rows * (BH + GAP) + 8}">${rest}</text>`;
   });
   E.forEach(e => {
     if (!P[e.a] || !P[e.b]) return;
+    if (sel ? e.a !== sel && e.b !== sel : !(showLine || (q && (match(N[e.a]) || match(N[e.b]))))) return;      // 고르기 전에는 선을 숨긴다
     let c = "edge" + (e.data ? " data" : "");
     if (sel) c += e.a === sel ? " on" : e.b === sel ? " in" : " dim";
     else if (q && !(match(N[e.a]) || match(N[e.b]))) c += " dim";
@@ -236,7 +240,7 @@ function drawGraph() {
     const tag = n.kind === "py" || n.kind === "ps" ? `${n.lines}줄` : n.kind === "tpl" ? `JS ${n.lines}줄` : n.kind === "out" ? "화면" : n.kind === "db" ? "DB" : "데이터";
     const nm = n.name.length > 24 ? n.name.slice(0, 23) + "…" : n.name;
     s += `<g class="node${n.id === sel ? " sel" : ""}${dim ? " dim" : ""}" data-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.name)}">
-      <rect class="box" x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="${n.kind === "py" ? 7 : 16}"/>
+      <rect class="box" x="${p.x}" y="${p.y}" width="${BW}" height="${BH}" rx="7"${n.kind === "py" ? "" : n.kind === "data" ? ` stroke-dasharray="4 3"` : ` style="stroke:var(--ink)"`}/>
       <rect class="strip" x="${p.x}" y="${p.y + 6}" width="4" height="${BH - 12}" rx="2" fill="${col(n.group)}"/>
       <text x="${p.x + 11}" y="${p.y + 15}">${esc(nm)}</text>
       <text class="sm" x="${p.x + 11}" y="${p.y + 28}">${esc(tag)} · ${esc(n.folder.slice(0, 18))}</text>
@@ -250,11 +254,11 @@ function drawGraph() {
     g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
   });
   document.getElementById("svg").addEventListener("click", () => { sel = null; drawGraph(); panel(); });
-  document.getElementById("stats").textContent = `선 ${E.filter(e => P[e.a] && P[e.b]).length}개`;
+  document.getElementById("stats").textContent = `상자 ${Object.keys(P).length}개 · 이어진 선 ${E.filter(e => P[e.a] && P[e.b]).length}개`;
 }
 function legend() {
   const el = document.getElementById("legend");
-  el.innerHTML = D.groups.filter(g => D.nodes.some(n => n.group === g.id) && (g.place === "col" || showBand))
+  el.innerHTML = D.groups.filter(g => D.nodes.some(n => n.group === g.id) && (g.place !== "band" || showBand))
     .map(g => `<button type="button" data-g="${g.id}" aria-pressed="${!hiddenG.has(g.id)}" title="${esc(g.desc)}"><span class="dot" style="background:${col(g.id)}"></span>${esc(g.label)} ${D.nodes.filter(n => n.group === g.id).length}</button>`).join("");
   el.querySelectorAll("button").forEach(b => b.onclick = () => { const g = b.dataset.g; hiddenG.has(g) ? hiddenG.delete(g) : hiddenG.add(g); legend(); drawGraph(); });
 }
@@ -265,9 +269,9 @@ function item(id, extra) {
 function panel() {
   const el = document.getElementById("panel");
   if (!sel) {
-    const big = py.slice().sort((a, b) => b.lines - a.lines).slice(0, 5);
+    const big = py.filter(n => n.state !== "arch").slice().sort((a, b) => b.lines - a.lines).slice(0, 5);
     el.innerHTML = `<h2>처음 보는 분께</h2><p class="path">Core와 Global이 시세를 받아 계산하고, 허브의 네 역할(국내 · 해외 · 매크로 · 뉴스)이 그 결과를 정리하면, 허브 1 코어가 리포트로 묶어 텔레그램에 보냅니다.</p>
-      <h3>가장 먼저 볼 코드</h3><ul>${["VM-Hub/scripts/hub_pm.ps1", "VM-Hub/1_core/build_report.py", "VM-Hub/2_kr_market/export_exchange.py", "VM-Hub/4_macro/checklist.py", "VM-SPC_Core/scenario/screen.py", "VM-SPC_Core/scenario/render_risk.py"].filter(i => N[i]).map(i => item(i, N[i].role.slice(0, 30) + "…")).join("")}</ul>
+      <h3>가장 먼저 볼 코드</h3><ul>${["VM-Hub/scripts/hub_pm.ps1", "VM-Hub/1_core/build_report.py", "VM-Hub/2_kr_market/export_exchange.py", "VM-Hub/4_macro/checklist.py", "VM-SPC_Core/scenario/screen.py", "VM-SPC_Core/scenario/finders.py", "VM-SPC_Core/scenario/risk_judge.py"].filter(i => N[i]).map(i => item(i, N[i].role.slice(0, 30) + "…")).join("")}</ul>
       <h3>가장 긴 파일</h3><ul>${big.map(n => item(n.id, n.lines.toLocaleString() + "줄")).join("")}</ul>
       <h3>무리</h3>${D.groups.filter(g => D.nodes.some(n => n.group === g.id)).map(g => `<p style="margin:4px 0;font-size:13px"><span class="chip"><span class="dot" style="background:${col(g.id)}"></span>${esc(g.label)}</span>${esc(g.desc)}</p>`).join("")}`;
   } else {
@@ -288,7 +292,6 @@ function panel() {
 }
 function pick(id) {
   const n = N[id]; if (!n) return;
-  if (G[n.group].place === "band" && !showBand) { showBand = true; document.getElementById("showBand").checked = true; legend(); }
   hiddenG.delete(n.group);
   sel = id; show("graph"); drawGraph(); panel();
   const g = document.querySelector(`.node[data-id="${CSS.escape(id)}"]`);
@@ -336,9 +339,11 @@ function drawTangle() {
   const T = D.tangle, go = id => N[id] ? `<button type="button" data-go="${esc(id)}">${esc(id)}</button>` : esc(id);
   const tbl = (head, rows) => rows.length ? `<div class="tw"><table><tr>${head.map((h, i) => `<th${rows.length && typeof rows[0][i] === "number" ? " style=\"text-align:right\"" : ""}>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => typeof c === "number" ? `<td class="num">${c.toLocaleString()}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>` : `<p class="empty">없음</p>`;
   const sec = (h, p, b) => `<section><h2>${h}</h2><p>${p}</p>${b}</section>`;
-  const dv = T.copies.filter(c => c.diff), same = T.copies.length - dv.length;
+  const kind = k => T.copies.filter(c => c.kind === k), cp = kind("copy"), tw = kind("twin"), old = kind("old"), dv = tw.filter(c => c.diff);
   document.getElementById("tangleBox").innerHTML =
-    sec(`갈라진 복사본 ${dv.length}쌍`, `같은 이름의 파일이 여러 저장소에 있고 내용이 다릅니다. 한쪽만 고치면 다른 쪽에는 반영되지 않습니다. 내용이 똑같은 복사본은 ${same}쌍입니다.`, tbl(["원본 쪽", "복사본 쪽", "다른 줄", "같은 정도(%)"], dv.map(c => [go(c.a), go(c.b), c.diff, c.same])))
+    sec(`같은 코드가 두 곳에 있는 것 ${cp.length}쌍`, "매일 도는 코드끼리의 복사본입니다. 한쪽을 고치면 다른 쪽도 같이 고쳐야 합니다.", tbl(["원본 쪽", "복사본 쪽", "다른 줄", "같은 정도(%)"], cp.map(c => [go(c.a), go(c.b), c.diff, c.same])))
+  + sec(`국내 · 미국 짝 코드 ${tw.length}쌍`, `예측 엔진은 국내(Core)와 미국(Global)이 같은 코드를 한 벌씩 가집니다. 데이터와 저장 위치가 섞이지 않게 일부러 나눈 것입니다. ${tw.length - dv.length}쌍은 똑같고, 아래 ${dv.length}쌍은 거래소 · 기준 · 화면 문구가 다릅니다. 똑같아야 하는 파일이 어긋나면 시험(tests/test_links.py)이 알려 줍니다.`, tbl(["국내 쪽", "미국 쪽", "다른 줄", "같은 정도(%)"], dv.map(c => [go(c.a), go(c.b), c.diff, c.same])))
+  + (old.length ? sec(`멈춘 원본에서 온 것 ${old.length}쌍`, "KIS_auto · Golden은 예약이 꺼져 있어 고칠 일이 없습니다.", tbl(["원본 쪽", "지금 쓰는 쪽", "다른 줄", "같은 정도(%)"], old.map(c => [go(c.a), go(c.b), c.diff, c.same]))) : "")
   + sec(`긴 함수 ${T.funcs.length}개`, "150줄이 넘는 함수입니다. 고칠 때 영향 범위를 가늠하기 어렵습니다. 검증 스크립트는 뺐습니다.", tbl(["파일", "함수", "줄 수", "시작 줄"], T.funcs.map(f => [go(f.id), esc(f.name), f.n, f.line])))
   + sec(`긴 파일 ${T.long.length}개`, "600줄이 넘는 파일입니다.", tbl(["파일", "줄 수"], T.long.map(f => [go(f.id), f.lines])))
   + sec(`부르는 곳 없는 파일 ${T.idle.length}개`, "예약에서 닿지 않고, 다른 코드가 가져다 쓰지도 않고, 직접 실행하는 입구도 없습니다. 지우기 전에 한 번 더 확인할 후보입니다.", tbl(["파일"], T.idle.map(i => [go(i)])))
@@ -351,20 +356,22 @@ function drawTangle() {
 const tabs = [...document.querySelectorAll(".tabs button")];
 const VIEWS = tabs.map(b => b.dataset.v);
 function show(v) {
+  if (v === "graph") setTimeout(drawGraph, 0);      // 숨어 있을 때는 폭을 잴 수 없어 보일 때 다시 그림
   tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
   document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + v);
-  document.getElementById("bandLabel").hidden = document.getElementById("stats").hidden = v !== "graph";
+  document.getElementById("bandLabel").hidden = document.getElementById("lineLabel").hidden = document.getElementById("stats").hidden = v !== "graph";
   try { localStorage.setItem("vmhub_codemap_tab2", v); } catch (e) {}
   try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (e) {}
 }
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawGraph, 150); });
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (VIEWS.includes(h)) show(h); });
 tabs.forEach(b => b.onclick = () => show(b.dataset.v));
 document.getElementById("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); sel = null; drawGraph(); drawAreas(); panel(); });
 document.getElementById("showBand").addEventListener("change", e => {
   showBand = e.target.checked; try { localStorage.setItem("vmhub_codemap_band2", showBand ? "1" : "0"); } catch (x) {}
-  if (sel && G[N[sel].group].place === "band" && !showBand) sel = null;
   legend(); drawGraph(); panel();
 });
+document.getElementById("showLine").addEventListener("change", e => { showLine = e.target.checked; drawGraph(); });
 legend(); drawGraph(); panel(); drawAreas(); drawFlow(); drawTangle();
 let start = location.hash.slice(1);
 if (!VIEWS.includes(start)) { start = "home"; try { start = localStorage.getItem("vmhub_codemap_tab2") || "home"; } catch (e) {} }

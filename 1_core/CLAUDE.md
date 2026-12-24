@@ -55,7 +55,7 @@
 - 토요일 아침판(발송일이 토 · 일): 미국 신호 줄은 "오늘" 대신 "다음 거래일"(`kr_day()`). 평일 국내 휴장(연휴)은 휴장일 목록이 없어 아직 못 가림.
 - 국내 휴장일(2026-10-12): `kr_day()`가 2_kr `exchange\2_kr_market\kr_calendar.json`(KIS 휴장일조회 캐시)에서 발송일이 휴장이면 "다음 거래일". 달력이 없으면 토 · 일 규칙만.
 - 빈 자리 줄을 쓰지 않는다("미국 시황: 아직 없음" · "야간선물: 정보 없음" 등 — 내용 있을 때만). 보유 종목은 관찰 목록에서 뺀다.
-- 전체 자료 디자인: VM-SPC_Core `scenario/render_risk.py`의 `GOLDEN_THEME`(어두운 테마 · Archivo / Noto Sans KR / IBM Plex Mono) — 사용자가 고른 방향.
+- 전체 자료 디자인: VM-SPC_Core `scenario/risk_page.py`의 `GOLDEN_THEME`(어두운 테마 · Archivo / Noto Sans KR / IBM Plex Mono) — 사용자가 고른 방향.
 - 종목 차트(2026-10-10 사용자 결정): 마감(pm) 리포트 한 장 안에 보유 · 신규 후보 종목 칸(차트 포함)을 탭으로 넣는다. `core_charts.py`가 VM-SPC_Core `results\scenario\risk_scenarios.html`(보유) · `screen.html`(신규)의 종목 칸을 그대로 잘라 온다. 허브에서 다시 그리지 않는다(만드는 곳은 hub_pm이 실행하는 Core `render_risk.py` · `screen.py`). 칸의 "종가 기준" 날짜가 기준일과 다르면 넣지 않고 이유 한 줄. 관심 종목 · 아침 리포트에는 넣지 않는다.
 
 ## 판 구성 (그 밖의 결정)

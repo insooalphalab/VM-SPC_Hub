@@ -29,19 +29,21 @@ ENTRY = {   # 작업 스케줄러에 켜져 있는 것(CLAUDE.md "매일 예약"
     "VM-Hub/scripts/hub_month_hidden.vbs": "18:30"}
 
 # (id = 화면 색, 이름, 설명, 자리, 앞부분 경로들) — 위에서부터 먼저 맞는 것
-GROUPS = [
-    ("run", "예약 실행", "작업 스케줄러 → vbs → ps1 → 파이썬", "col", ["VM-Hub/scripts/", "VM-SPC_Core/scripts/", "VM-SPC_Global/scripts/"]),
-    ("collect", "허브 5 뉴스", "텔레그램 원문 수집 · 정리", "col", ["VM-Hub/5_news/"]),
-    ("read", "허브 2 국내", "테마 · 수급 · 대금 지도", "col", ["VM-Hub/2_kr_market/"]),
-    ("graph", "허브 3 해외", "미국 결과 내보내기", "col", ["VM-Hub/3_us_market/"]),
-    ("build", "허브 4 매크로", "금리 · 신용 · 체크리스트", "col", ["VM-Hub/4_macro/"]),
-    ("rec", "허브 1 코어", "리포트 만들기 · 전송", "col", ["VM-Hub/1_core/"]),
-    ("store", "저장소를 넘는 파일", "두 저장소 이상이 이름을 쓰는 결과 파일", "col", []),
-    ("deck", "Core 화면 · 후보", "후보 · 보유 · 박스권 페이지", "col", ["VM-SPC_Core/scenario/"]),
-    ("pub", "Core 수집", "수급 · 공매도 · 공시 · 리포트", "col", ["VM-SPC_Core/stock_track/", "VM-SPC_Core/dart_events/", "VM-SPC_Core/reports/"]),
-    ("asset", "Core 예측", "ETF 예측 · 짝 분석 · 재검증", "col", ["VM-SPC_Core/vm_predict/", "VM-SPC_Core/vm_spc/", "VM-SPC_Core/pair_spc/", "VM-SPC_Core/etf_rank/"]),
-    ("eval", "Core 공용", "KIS · 설정 · 신호 계산", "col", ["VM-SPC_Core/core/"]),
-    ("screen", "Global", "미국 ETF 수집 · 예측", "col", ["VM-SPC_Global/"]),
+GROUPS = [   # 자리: calc = 윗줄(받아서 계산), hub = 아랫줄(정리해서 보내기), band = 평소엔 접어 둠
+    ("run", "예약 실행", "작업 스케줄러 → vbs → ps1 → 파이썬", "calc", ["VM-Hub/scripts/", "VM-SPC_Core/scripts/", "VM-SPC_Global/scripts/"]),
+    ("screen", "Global", "미국 ETF 수집 · 예측", "calc", ["VM-SPC_Global/"]),
+    ("eval", "Core 공용", "KIS · 설정 · 신호 계산", "calc", ["VM-SPC_Core/core/"]),
+    ("pub", "Core 수집", "수급 · 공매도 · 공시 · 리포트", "calc", ["VM-SPC_Core/stock_track/", "VM-SPC_Core/dart_events/", "VM-SPC_Core/reports/"]),
+    ("asset", "Core 예측", "ETF 예측 · 짝 분석 · 재검증", "calc", ["VM-SPC_Core/vm_predict/", "VM-SPC_Core/vm_spc/", "VM-SPC_Core/pair_spc/", "VM-SPC_Core/etf_rank/"]),
+    ("deck", "Core 화면 · 후보", "후보 · 보유 · 박스권 페이지", "calc", ["VM-SPC_Core/scenario/"]),
+    ("store", "저장소를 넘는 파일", "두 저장소 이상이 이름을 쓰는 결과 파일", "hub", []),
+    ("llm", "허브 공용", "KIS 접속 · 비밀 · 위치", "hub", ["VM-Hub/common/"]),
+    ("read", "허브 2 국내", "테마 · 수급 · 대금 지도", "hub", ["VM-Hub/2_kr_market/"]),
+    ("graph", "허브 3 해외", "미국 결과 내보내기", "hub", ["VM-Hub/3_us_market/"]),
+    ("build", "허브 4 매크로", "금리 · 신용 · 체크리스트", "hub", ["VM-Hub/4_macro/"]),
+    ("collect", "허브 5 뉴스", "텔레그램 원문 수집 · 정리", "hub", ["VM-Hub/5_news/"]),
+    ("rec", "허브 1 코어", "리포트 만들기 · 전송", "hub", ["VM-Hub/1_core/"]),
+    ("ste", "시험", "고친 뒤 돌리는 시험(code-check run)", "band", ["VM-Hub/tests/", "VM-SPC_Core/tests/", "VM-SPC_Global/tests/"]),
     ("test", "검증 스크립트 (Core research/)", "9.x 백테스트. 한 번 돌리고 기록으로 남긴 코드", "band", ["VM-SPC_Core/research/"]),
     ("legacy", "멈춘 원본 (KIS_auto · Golden)", "예약이 꺼져 있고 복사 원본으로만 남은 코드", "band", ["KIS_auto/", "Golden/"]),
     ("misc", "기타", "지도 · 도구", "band", [""]),
@@ -53,6 +55,7 @@ AREAS = [
     ("a_us", "허브 3 해외", "Global 결과를 읽어 정리한다", ["VM-Hub/3_us_market"], "VM-Hub/3_us_market/export_exchange.py"),
     ("a_mac", "허브 4 매크로", "금리 · 환율 · 신용을 모아 체크리스트를 만든다", ["VM-Hub/4_macro"], "VM-Hub/4_macro/export_exchange.py"),
     ("a_news", "허브 5 뉴스", "텔레그램 원문을 모으고 추린다", ["VM-Hub/5_news"], "VM-Hub/5_news/reports/run.py"),
+    ("a_base", "허브 공용 · 시험", "역할들이 같이 쓰는 KIS 접속 · 비밀 읽기와, 고친 뒤 돌리는 시험", ["VM-Hub/common", "VM-Hub/tests", "VM-SPC_Core/tests", "VM-SPC_Global/tests"], "VM-Hub/common/v2_config.py"),
     ("a_core", "VM-SPC_Core — 매일 쓰는 코드", "국내 일봉 · 수급 수집, 후보와 보유 판단, ETF 예측", ["VM-SPC_Core/core", "VM-SPC_Core/scenario", "VM-SPC_Core/stock_track", "VM-SPC_Core/dart_events", "VM-SPC_Core/reports", "VM-SPC_Core/vm_predict", "VM-SPC_Core/vm_spc", "VM-SPC_Core/pair_spc", "VM-SPC_Core/etf_rank"], "VM-SPC_Core/scenario/screen.py"),
     ("a_glob", "VM-SPC_Global", "미국 ETF 일봉 수집과 예측", ["VM-SPC_Global"], "VM-SPC_Global/vm_predict/v2_run.py"),
     ("a_res", "검증 스크립트", "9.x 검증의 백테스트 코드(Core research/)", ["VM-SPC_Core/research"], "VM-SPC_Core/research/track_stock_combo.py"),
@@ -89,7 +92,7 @@ def resolver(files: set[str]):
 
     def find(mod: str, here: str) -> str | None:
         u, d, tail = unit(here), here.rsplit("/", 1)[0], mod.replace(".", "/")
-        for base in (d, u, f"{u}/core"):
+        for base in (d, u, f"{u}/core") + (("VM-Hub/common",) if u.startswith("VM-Hub") else ()):
             for c in (f"{base}/{tail}.py", f"{base}/{tail}/__init__.py"):
                 if c in files:
                     return c
@@ -197,7 +200,7 @@ def copies(nodes: dict) -> list[dict]:
     """이름이 같은 .py가 여러 곳에 있으면 처음 것(Core 우선)부터 보며 가장 닮은 것과 비교. 내용이 40% 넘게 같을 때만 복사본으로 본다."""
     by = defaultdict(list)
     for k, n in nodes.items():
-        if n["kind"] == "py" and not k.endswith("__init__.py"):
+        if n["kind"] == "py" and not k.endswith("__init__.py") and "/tests/" not in k:
             by[Path(k).name].append(k)
     rows = []
     for name, ks in by.items():
@@ -209,7 +212,9 @@ def copies(nodes: dict) -> list[dict]:
             r, a = max(((difflib.SequenceMatcher(None, text[x], text[k], autojunk=False).ratio(), x) for x in ks[:i]), key=lambda t: t[0])   # 앞의 것들 중 가장 닮은 것이 원본
             if r > (.7 if a.split("/")[0] == k.split("/")[0] and not a.startswith("VM-Hub") else .4):   # 같은 저장소 안에서는 이름만 같은 경우가 많음
                 d = sum(1 for l in difflib.unified_diff(text[a], text[k], lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---"))
-                rows.append({"name": name, "a": a, "b": k, "same": round(r * 100, 1), "diff": d})
+                pa, pb = a.split("/", 1), k.split("/", 1)
+                kind = "twin" if {pa[0], pb[0]} == {"VM-SPC_Core", "VM-SPC_Global"} and pa[1] == pb[1] else "old" if a.startswith(("KIS_auto", "Golden")) or k.startswith(("KIS_auto", "Golden")) else "copy"
+                rows.append({"name": name, "a": a, "b": k, "same": round(r * 100, 1), "diff": d, "kind": kind})
     return sorted(rows, key=lambda r: (r["diff"] == 0, -r["diff"]))
 
 
@@ -229,6 +234,8 @@ def build() -> dict:
     for s, t in ENTRY.items():
         for k in reach(nodes, [s]):
             when[k].append(t)
+    pairs = copies(nodes)
+    twin = {c["b"]: c["a"] for c in pairs if c["kind"] == "twin" and not c["diff"]}      # 미국 쪽이 국내 쪽과 똑같은 파일 — 관계도에서 접는다
     used = {t for n in nodes.values() for t in n["imports"] + [l["to"] for l in n["links"]]}
     out = []
     for k, n in nodes.items():
@@ -250,7 +257,7 @@ def build() -> dict:
             name = "/".join(Path(k).parts[-2:]) if "scripts/" not in k else Path(k).parts[0].replace("VM-SPC_", "") + "/" + name
         out.append({"id": k, "kind": n["kind"], "lines": n["lines"], "doc": n["doc"], "imports": n["imports"], "name": name,
                     "links": [dict(t) for t in {tuple(sorted(l.items())) for l in n["links"]}], "folder": "공유 파일" if n["kind"] == "data" else str(Path(k).parent.as_posix()),
-                    "group": g, "area": area, "role": first[:160], "cmd": "", "state": st, "when": sorted(set(when.get(k, [])))})
+                    "group": g, "area": area, "role": first[:160], "cmd": "", "state": st, "when": sorted(set(when.get(k, []))), "twin": twin.get(k, "")})
     flow = []
     for title, text, ps in FLOW:
         ids = [ps]
@@ -266,7 +273,7 @@ def build() -> dict:
             a, b = n["id"].split("/")[0], t.split("/")[0]
             if a != b:
                 cross[f"{a} → {b}"] += 1
-    tang = {"copies": copies(nodes), "cycles": cycles(nodes), "idle": [n["id"] for n in out if n["state"] == "idle"],
+    tang = {"copies": pairs, "cycles": cycles(nodes), "idle": [n["id"] for n in out if n["state"] == "idle"],
             "hand": [n["id"] for n in out if n["state"] == "hand" and n["kind"] == "py" and not n["id"].endswith("__init__.py")],
             "long": [{"id": n["id"], "lines": n["lines"]} for n in sorted(out, key=lambda n: -n["lines"]) if n["lines"] >= 600 and n["group"] not in ("test", "legacy")],
             "funcs": [{"n": a, "id": b, "name": c, "line": d} for a, b, c, d in sorted(facts["funcs"], reverse=True) if "/research/" not in b and not b.startswith(("KIS_auto", "Golden")) and a >= 150],
@@ -287,4 +294,5 @@ if __name__ == "__main__":
         cnt[n["state"]][1] += n["lines"]
     print(f"{OUT.name}: 코드 {len(code)}개 · {sum(n['lines'] for n in code):,}줄 · 예약에서 닿음 {cnt['auto']} · 손으로 {cnt['hand']} · 보관 {cnt['arch']} · 부르는 곳 없음 {cnt['idle']}")
     t = p["tangle"]
-    print(f"복사본 {len(t['copies'])}쌍(갈라짐 {sum(1 for c in t['copies'] if c['diff'])}) · 서로 물린 import {len(t['cycles'])} · 600줄 넘는 파일 {len(t['long'])} · 150줄 넘는 함수 {len(t['funcs'])} · 문법 오류 {len(t['syntax'])}")
+    kc = {k: [c for c in t["copies"] if c["kind"] == k] for k in ("copy", "twin", "old")}
+    print(f"복사본 {len(kc['copy'])}쌍 · 국내 · 미국 짝 {len(kc['twin'])}쌍(다른 곳 있음 {sum(1 for c in kc['twin'] if c['diff'])}) · 멈춘 원본과 {len(kc['old'])}쌍 · 서로 물린 import {len(t['cycles'])} · 600줄 넘는 파일 {len(t['long'])} · 150줄 넘는 함수 {len(t['funcs'])} · 문법 오류 {len(t['syntax'])}")

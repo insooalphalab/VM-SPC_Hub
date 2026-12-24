@@ -1,0 +1,6 @@
+{
+  "docs": ["README.md"],
+  "exclude": ["Claude outputs/**", "*/data/**", "*/results/**", "logs/**", "exchange/*/**", "docs/코드지도.html"],
+  "ignore_paths": ["streamlit/secrets.toml", "VM-SPC_Core/", "vm_predict/", "scenario/", "research/", "stock_track/", "dart_events/collect.py", "reports/render.py", "reports/market_brief.py"],
+  "tests": "python -X utf8 -m unittest discover -s tests"
+}
