@@ -5,7 +5,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from report_data import FLOW_WARN_TAIL, KST, RESULTS, ROLES, ROLE_NAME, TITLE, _e, _md, _r, absorb_note, data_warning, flow_warn, holding_state
+from report_data import FLOW_WARN_TAIL, KST, RESULTS, ROLES, ROLE_NAME, TITLE, _e, _md, _r, absorb_note, data_warning, far_high_note, flow_warn, holding_state
 from report_words import HOT_SHARE, _hot_share, _soxx, _trim, _trim_html, core_summary, quarter_line, ref_signals, us_signals
 from signal_log import live_stats
 from full_macro import _html_checklist, _html_foreign, _html_liquidity
@@ -127,6 +127,7 @@ def _html_kr(r: dict) -> list[str]:
                      + (f" · 수급 경고 {nw_}" if nw_ else "") + "</summary><table>")
             for h in r["watch"]:
                 W, R = flow_warn(h, r["date"])
+                R += [x for x in (far_high_note(h, r),) if x]
                 fw = (f'<br><span class="fw">⚠ {_e(" · ".join(W))} — {FLOW_WARN_TAIL}</span>' if W else "") + \
                      (f'<br><span class="sub">참고: {_e(" · ".join(R))}</span>' if R else "")
                 P.append(f'<tr><td>{_e(h["name"])}</td><td>{_e(_r(h.get("head", "")))}{fw}</td><td>{_e(_r(h.get("verdict", "")))}</td></tr>')
@@ -198,7 +199,8 @@ def _html_holdings(r: dict) -> list[str]:
             fl.append(ab)
         sub = " · ".join(fl) + (f' · 참고: {" · ".join(Rf)}' if Rf else "")
         P.append(f'<div class="ly"><span class="lk">③ 사실</span><span class="lt">{" · ".join(facts)}'
-                 + (f'<br><span class="muted">수급: {_e(sub)}</span>' if sub else "") + '</span></div>')
+                 + (f'<br><span class="muted">수급: {_e(sub)}</span>' if sub else "")
+                 + (f'<br><span class="muted">참고: {_e(fh)}</span>' if (fh := far_high_note(h, r)) else "") + '</span></div>')
         ev = list(x.get("events", [])) + ([f'작년엔 {x["prelim_ly"]} 잠정실적 발표'] if x.get("prelim_ly") else []) + \
              [f'기사: {n["title"]}' for n in news if h["name"] in n.get("names", "")][:2]
         if ev:

@@ -107,5 +107,20 @@ class RealReport(unittest.TestCase):
                     self.assertEqual(h.count("<details"), h.count("</details>"))
 
 
+class FarHigh(unittest.TestCase):
+    def test_note_only_in_uptrend_and_below_half(self):
+        from report_data import far_high_note
+        h = lambda v: {"facts": {"dd250h": v}}
+        up, dn = {"regime": {"state": "상승장"}}, {"regime": {"state": "하락장"}}
+        self.assertIn("-59%", far_high_note(h(-59.4), up))
+        for a, r in ((h(-49.9), up), (h(-59.4), dn), ({"facts": {}}, up), ({}, up), (h(-59.4), {"regime": None})):
+            self.assertEqual(far_high_note(a, r), "")
+
+    def test_institution_flag_is_reference_not_warning(self):
+        from report_data import flow_warn
+        f = {"flow": {"flow_date": "2026-12-24", "inst_flag": True, "inst_days20": 16}}
+        self.assertEqual(flow_warn(f, "2026-12-24"), ([], ["기관 20일 중 16일 순매수"]))
+
+
 if __name__ == "__main__":
     unittest.main()

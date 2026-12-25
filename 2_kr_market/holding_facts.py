@@ -94,6 +94,7 @@ def compute(codes: list[str], day: str, hold_codes: set[str] | None = None, name
             "today": round(float(r.iloc[-1] * 100), 2),
             "r20": round(float((cl.iloc[-1] / cl.iloc[-21] - 1) * 100), 2),
             "dd250": round(float((cl.iloc[-1] / cl.tail(250).max() - 1) * 100), 2),
+            "dd250h": round(float((cl.iloc[-1] / d["high"].tail(250).max() - 1) * 100), 2),      # 장중 고가 기준(9.360 정의)
             "gap250": round(float((cl.iloc[-1] / ma250.iloc[-1] - 1) * 100), 2),
             "slope120": round(float((ma120.iloc[-1] / ma120.iloc[-21] - 1) * 100), 2),
             "r250": round(float((cl.iloc[-1] / cl.iloc[-251] - 1) * 100), 2),

@@ -286,6 +286,17 @@ def flow_warn(h: dict, day: str) -> tuple[list[str], list[str]]:
     return W, R
 
 
+FAR_HIGH = -50.0
+
+
+def far_high_note(h: dict, r: dict) -> str:
+    """상승장에서 1년 고가 대비 −50% 이하 — 참고 문구, 아니면 "". 전 종목으로는 검증됨이지만 테마 묶음 안에서는 약해(9.360) 경고로 올리지 않는다."""
+    dd = (h.get("facts") or {}).get("dd250h")
+    if dd is None or dd > FAR_HIGH or (r.get("regime") or {}).get("state") != "상승장":
+        return ""
+    return f"1년 고가 대비 {dd:.0f}% — 상승장에서는 이후 뒤처지는 경향"
+
+
 def _flow_kind(h: dict, day: str) -> str:
     """텔레그램용 단어(숫자 없음)."""
     f = h.get("flow") or {}
