@@ -215,10 +215,11 @@ def _hold_detail(h: dict, s: dict) -> str:
     if "short_pct20" in fl:
         kv.append(cell("공매도", f'{fl["short_pct20"]:.1f}%'))
     o += f'<div class="kv">{"".join(kv)}</div>'
-    if c.get("next_range"):
-        a, b = c["next_range"]
-        o += (f'<div class="wide">내일 평소 범위{range_bar((f["close"] - a) / (b - a) * 100, 326)}'
-              f'<div class="e"><b>{won(a)}</b><b>{won(b)}</b></div></div>')
+    for k, rg in (("내일 평소 범위", c.get("next_range")), ("한 달 범위 · 10번 중 8번", f.get("month"))):
+        if rg:
+            a, b = rg
+            o += (f'<div class="wide">{k}{range_bar((f["close"] - a) / (b - a) * 100, 326)}'
+                  f'<div class="e"><b>{won(a)}</b><b>{won(b)}</b></div></div>')
     if c.get("pbr") and c.get("pbr_pct") is not None:
         p = c["pbr_pct"] * 100
         o += f'<div class="wide">PBR {c["pbr"]:.2f} · 자기 5년 중 {p:.0f}%{range_bar(p, 326, marks=(80,))}</div>'
@@ -236,6 +237,10 @@ def _hold(r: dict) -> str:
         n = len(g["codes"])
         sq = "".join(f'<i{" class=on" if i < n else ""}></i>' for i in range(g["n_hold"]))
         o += f'<div class="grp"><span class="sq">{sq}</span><span><b>{esc(g["theme"])} {n}종목</b>이 같은 재료 · {"오늘" if r["slot"] == "pm" else _md(_kr_date(r))} <b>{pct(g["today"])}</b></span></div>'
+    bk = r.get("basket") or {}
+    if bk.get("month"):
+        o += (f'<p class="ev"><b>{bk["n"]}종목이 {bk["n_eff"]:.1f}종목처럼</b> 움직임 · '
+              f'묶음 한 달 범위 {pct(bk["month"][0], 0)} – {pct(bk["month"][1], 0)}</p>')
     vs = [h["facts"]["gap250"] for h in hs if h.get("facts")]
     if not vs:
         return o + '<p class="ev">일봉 값 없음</p></section>'
@@ -418,6 +423,8 @@ GLOSSARY = [
     ("이탈일", "박스 아래로 깨진 날. 하락장에서는 그날 외인 · 기관이 받아 준 종목이 판 종목보다 이후 20일 나았다."),
     ("수급 경고", "연기금 5일 이상 연속 순매수, 또는 기관이 20일 중 15일 이상 순매수. 이후 시장보다 약한 경향이라 주의로 본다."),
     ("내일 평소 범위", "평소 움직임대로라면 머무는 범위."),
+    ("한 달 범위", "20거래일 뒤 종가가 10번 중 8번 머무는 폭. 방향이 아니라 크기다. 2021 – 2026년 848종목 채점에서 79.7%가 안에 들었고, 크게 움직인 2026년은 76%."),
+    ("n종목처럼", "같은 금액으로 나눠 가졌을 때 실제로 위험이 나뉜 종목 수. 1에 가까우면 한 종목에 몰아 산 것과 비슷하다."),
     ("돈이 몰린 곳", "그 묶음이 전체 거래대금에서 차지하는 몫 ÷ 평소 몫. 이후 방향을 말해 주지는 않는다."),
 ]
 GLOSSARY_AM = [("매크로 부담", "금리 · 신용 · 환율 등 체크 항목의 흐름을 0 – 100으로 모은 값. 낮을수록 좋다."),

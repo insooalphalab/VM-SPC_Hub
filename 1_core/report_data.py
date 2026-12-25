@@ -110,6 +110,9 @@ def data_warning(r: dict) -> str:
     t = r.get("themes") or {}
     if r.get("regime") is not None and not t.get("groups"):
         W.append("테마 표 없음")
+    if r["slot"] == "pm":                      # 정리본이 적어 둔 문제(멈춘 일봉 등)와 채점이 멈춘 신호도 드러낸다(2026-12-25)
+        W += ((r["srcs"].get("2_kr_market") or {}).get("problems") or [])[:3]
+        W += [f"실전 채점 멈춤({k})" for k in r.get("stuck") or []]
     msg = []
     if r.get("warn"):
         msg.append(f"오늘 실패: {r['warn']}")
@@ -153,6 +156,7 @@ def build(target: str, slot: str, weekend: bool = False, send: str | None = None
         out["holdings"] = [h for h in hs if h.get("hold")]
         out["watch"] = [h for h in hs if not h.get("hold")]
         out["hold_groups"] = hj.get("groups", [])
+        out["basket"] = hj.get("basket")
         fl = kr["_items"].get("flows")
         out["flows"] = fl["text"] if fl else ""
     # 테마 흐름(참고) — 가격은 2 국내 themes.json, 뉴스 언급은 5 뉴스 theme_news

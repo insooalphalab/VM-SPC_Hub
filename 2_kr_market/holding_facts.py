@@ -5,7 +5,7 @@
 예측이 아니라 지금 상태: 오늘 · 20일 수익(코스피200 대비), 1년 고점 대비, 250일선 이격 · 120일선 방향 · 1년 수익(긴 추세 — 9.330 · 9.342에서
 "이어지는 쪽"은 있으나 끝은 모름), 20일 변동성과 1년 안 순위, 거래량 ÷ 20일 평균, 최근 30일 공시 · 지분 변동 보고, 작년 같은 때 잠정실적 날.
 groups: 보유 종목을 테마(themes.GROUPS 순서로 처음 걸리는 것)로 묶어 2종목 이상인 묶음의 60일 상관 평균 · 오늘 평균 수익.
-자료: VM-SPC_Core data/{바스켓} · _scenario · _benchmarks 일봉, data/_dart(events · prelim · insider). 읽기만.
+자료: VM-SPC_Core data/{바스켓} · _scenario 일봉(코스피200 = KODEX 200), data/_dart(events · prelim · insider). 읽기만.
 """
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from themes import GROUPS
+from holding_risk import basket, month_range
+from themes import GROUPS, KODEX200
 
 CORE_DATA = Path(__file__).resolve().parent.parent.parent / "VM-SPC_Core" / "data"
 DART = CORE_DATA / "_dart"
-BENCH = CORE_DATA / "_benchmarks" / "069500.csv"
 SKIP = ("_investor_detail", "_credit", "_program", "_long_history", "investor")
 CORR_WIN, EVENT_DAYS = 60, 30
 CHART_BARS = 90          # 리포트 차트(1_core board)에 넘기는 일봉 수
@@ -70,8 +70,10 @@ def _dart(code: str, day: pd.Timestamp) -> tuple[list[str], str]:
 
 def compute(codes: list[str], day: str, hold_codes: set[str] | None = None, names: dict | None = None) -> dict:
     t0 = pd.Timestamp(day)
-    bm = _px(BENCH)["close"] if BENCH.exists() else None
-    out: dict = {"codes": {}, "groups": []}
+    bm = _px(KODEX200)["close"] if KODEX200.exists() else None
+    if bm is not None and bm.index[-1] < t0:
+        bm = None                              # 멈춘 자료로 "코스피200 대비"를 쓰지 않는다
+    out: dict = {"codes": {}, "groups": [], "basket": None, "bench_ok": bm is not None}
     rets: dict[str, pd.Series] = {}
     for c in codes:
         f = _px_file(c)
@@ -97,7 +99,7 @@ def compute(codes: list[str], day: str, hold_codes: set[str] | None = None, name
             "r250": round(float((cl.iloc[-1] / cl.iloc[-251] - 1) * 100), 2),
             "vol20": round(vol20, 2), "vol_rank": round(float((vh < vol20).mean()), 2),
             "vol_ratio": round(float(d["volume"].iloc[-1] / d["volume"].iloc[-21:-1].mean()), 2),
-            "theme": theme_of(c),
+            "theme": theme_of(c), "month": month_range(cl),
         }
         if bm is not None:
             b = bm[bm.index <= t0]
@@ -111,6 +113,7 @@ def compute(codes: list[str], day: str, hold_codes: set[str] | None = None, name
     hc = [c for c in codes if c in out["codes"] and (hold_codes is None or c in hold_codes)]
     R = pd.DataFrame({c: rets[c] for c in hc}).tail(CORR_WIN)
     by: dict[str, list[str]] = {}
+    out["basket"] = basket(pd.DataFrame({c: rets[c] for c in hc}))
     for c in hc:
         by.setdefault(out["codes"][c]["theme"] or "기타", []).append(c)
     for theme, cs in by.items():

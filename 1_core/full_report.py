@@ -156,6 +156,10 @@ def _html_holdings(r: dict) -> list[str]:
                  f'<div class="gl">{_e(g["theme"])} {len(g["codes"])}종목({_e(" · ".join(g["names"]))})은 최근 60일 서로 상관 평균 '
                  f'<b>{g["corr_in"]:.2f}</b> — 사실상 한 덩어리로 움직입니다.{out}</div>'
                  f'<div class="gl">오늘 평균 <b>{_pc(g["today"])}</b> — 보유의 {len(g["codes"])}/{g["n_hold"]}이 같은 재료에 걸려 있습니다.</div></div>')
+    if (r.get("basket") or {}).get("month"):
+        b = r["basket"]
+        P.append(f'<div class="card hgrp"><div class="gh">보유 묶음의 흔들림</div><div class="gl">{b["n"]}종목이 <b>{b["n_eff"]:.1f}종목</b>처럼 움직임(최근 60일, 같은 금액 가정). '
+                 f'20거래일 뒤 10번 중 8번은 {_pc(b["month"][0])} – {_pc(b["month"][1])} 안.</div></div>')
     news = r.get("holdings_news", [])
     for h in r["holdings"]:
         s = holding_state(h)

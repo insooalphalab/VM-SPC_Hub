@@ -3,7 +3,7 @@
   python signal_log.py            # 결과 채우기 + 누적 성과 출력(확인용)
 
 - 기록: build_report.py --send 때 record(r) — 같은 날짜 · 슬롯 · 신호는 덮어씀(다시 보내도 두 번 쌓이지 않음).
-- 결과: evaluate() — 새 데이터를 받지 않고 VM-SPC_Core 테마 묶음 일봉(2_kr themes.GROUPS와 같은 종목) · KODEX 200(_benchmarks\\069500)만 읽는다.
+- 결과: evaluate() — 새 데이터를 받지 않고 VM-SPC_Core 테마 묶음 일봉(2_kr themes.GROUPS와 같은 종목) · KODEX 200(themes.KODEX200)만 읽는다. 종목마다 가장 최근 봉이 있는 파일(themes.price_file).
   · 미국 섹터 → 국내 테마(9.277 · 9.286): 발송일 이후 첫 국내 거래일, 테마 시가 → 종가 평균 − 나머지 테마 평균. 맞음 = 부호가 신호 방향과 같음.
   · SOXX → 지수 갭(9.282): 같은 날 KODEX 200 시가 갭. 맞음 = SOXX와 같은 방향.
   · 추격 주의(9.283): 마감 기준일 다음 거래일, 테마 시가 → 종가 − 나머지 테마. 맞음 = 0 미만.
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 LOG = ROOT / "results" / "signal_log.json"
 CORE_DATA = ROOT.parent.parent / "VM-SPC_Core" / "data"
-BENCH = CORE_DATA / "_benchmarks" / "069500.csv"
+STUCK_DAYS = 10            # 이만큼 지나도 결과가 안 채워진 신호(분기 신호 빼고)는 자료가 멈춘 것으로 보고 리포트에 알린다
 QDAYS = 63
 KST = timezone(timedelta(hours=9))
 
@@ -99,7 +99,7 @@ def _bars(path: Path) -> dict[str, tuple[float, float]]:
 
 def _theme_bars() -> dict[str, dict[str, dict]]:
     """테마 → {종목: 일봉} — themes.compute와 같은 종목(바스켓 대상 종목 뺌)."""
-    from themes import GROUPS, _watchlist
+    from themes import GROUPS, _watchlist, price_file
     targets = {t["target"]["code"] for t in _watchlist()["themes"].values()}
     out, cache = {}, {}
     for g, baskets, _ in GROUPS:
@@ -111,7 +111,7 @@ def _theme_bars() -> dict[str, dict[str, dict]]:
             for p in d.glob("*.csv"):
                 if p.stem.isdigit() and p.stem not in targets and p.stem not in m:
                     if p.stem not in cache:
-                        cache[p.stem] = _bars(p)
+                        cache[p.stem] = _bars(price_file(p.stem, baskets) or p)      # 바스켓에서 빠진 종목의 멈춘 파일을 읽지 않게
                     m[p.stem] = cache[p.stem]
         out[g] = m
     return out
@@ -153,9 +153,10 @@ def evaluate() -> int:
     todo = [x for x in rows if x["res"] is None]
     if not todo:
         return 0
+    from themes import KODEX200
     tb = _theme_bars()
     days = _days(tb)
-    bench = _bars(BENCH) if BENCH.exists() else {}
+    bench = _bars(KODEX200) if KODEX200.exists() else {}
     bdays = sorted(bench)
     n = 0
     for x in todo:
@@ -212,6 +213,16 @@ def stats() -> list[dict]:
         out.append({"kind": k, "name": name, "n": len(xs), "hit": sum(x["hit"] for x in xs) / len(xs),
                     "avg": sum(vals) / len(vals) if vals else None, "since": min(x["made"] for x in xs), "bt": bt})
     return out
+
+
+def stuck(today: str) -> list[str]:
+    """결과가 STUCK_DAYS 넘게 안 채워진 신호 종류 이름 — 채점 자료가 멈춘 것을 알아채려고(2026-12-25, SOXX 채점이 석 달 비어 있었음)."""
+    cut = (_date.fromisoformat(today) - timedelta(days=STUCK_DAYS)).isoformat()
+    try:
+        ks = {x["kind"] for x in _load() if x["res"] is None and not x["kind"].startswith("q_") and x["made"] < cut}
+        return [KINDS[k][0] for k in KINDS if k in ks]
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def live_stats() -> list[dict]:

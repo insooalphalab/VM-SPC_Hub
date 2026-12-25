@@ -33,6 +33,24 @@ def won(info: str, word: str):
     return int(m.group(1).replace(",", "")) if m else None
 
 
+def _add_facts(holdings: list[dict], day: str, problems: list[str]) -> dict:
+    """보유 · 관심 종목에 facts를 붙이고 묶음 값(groups · basket)을 돌려준다."""
+    # 보유 코멘트 ② 추세 · ③ 사실 · 위험 값(2026-10-15) — 문구는 1_core
+    import holding_facts as hfx
+    try:
+        hfacts = hfx.compute([h["code"] for h in holdings], day, {h["code"] for h in holdings if h["hold"]},
+                             {h["code"]: h["name"] for h in holdings})
+    except Exception as ex:
+        hfacts = {"codes": {}, "groups": [], "basket": None, "bench_ok": True}
+        problems.append(f"holding_facts 실패: {ex}")
+    problems += [] if hfacts["bench_ok"] else ["KODEX 200 일봉이 기준일보다 오래됨"]
+    for h in holdings:
+        h["facts"] = hfacts["codes"].get(h["code"], {})
+        if h["facts"] and h["facts"].get("px_date") != day:
+            problems.append(f"{h['name']} 일봉 기준일 {h['facts']['px_date']}")
+    return hfacts
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     market, screen, holds, mass_days = load("market.json"), load("screen.json"), load("summary.json"), load("mass_days.json")
@@ -73,18 +91,7 @@ def main() -> int:
         h["flow"] = fflags["codes"].get(h["code"], {})
         if h["flow"].get("flow_date") not in (None, day):
             problems.append(f"{h['name']} 투자자별 기준일 {h['flow']['flow_date']}")
-    # 보유 코멘트 ② 추세 · ③ 사실 · 위험 값(2026-10-15) — 문구는 1_core
-    import holding_facts as hfx
-    try:
-        hfacts = hfx.compute([h["code"] for h in holdings], day, {h["code"] for h in holdings if h["hold"]},
-                             {h["code"]: h["name"] for h in holdings})
-    except Exception as ex:
-        hfacts = {"codes": {}, "groups": []}
-        problems.append(f"holding_facts 실패: {ex}")
-    for h in holdings:
-        h["facts"] = hfacts["codes"].get(h["code"], {})
-        if h["facts"] and h["facts"].get("px_date") != day:
-            problems.append(f"{h['name']} 일봉 기준일 {h['facts']['px_date']}")
+    hfacts = _add_facts(holdings, day, problems)
     flagged = [h["name"] for h in holdings if h["flow"].get("pension_flag") or h["flow"].get("inst_flag")]
     flag_txt = (f"연기금 연속 5일+ · 기관 꾸준 매수 해당 {len(flagged)}종목" + (" — " + " · ".join(flagged) if flagged else "")
                 + f" | 공매도 비중 기준일 {fflags['short_date']}")
@@ -151,7 +158,7 @@ def main() -> int:
             {"key": "money_map", "title": "거래대금 지도(평소 2배 이상 · 이틀 · 한 주 · 한 달)", "text": mm_txt, "value": "money_map.json",
              "grade": "참고", "ref": "", "link": ""},
         ],
-        "notes": "; ".join(notes + problems),
+        "notes": "; ".join(notes + problems), "problems": problems,
     }
 
     out = OUT / day
@@ -160,7 +167,7 @@ def main() -> int:
     dump("summary_pm.json", summary)
     dump("candidates.json", {"date": day, "state": screen["state"], "strategy": screen["strategy"], "why": screen["why"],
                              "candidates": cands, "observe": observe})
-    dump("holdings.json", {"date": day, "holdings": holdings, "groups": hfacts["groups"]})
+    dump("holdings.json", {"date": day, "holdings": holdings, "groups": hfacts["groups"], "basket": hfacts["basket"]})
     dump("themes.json", tm)
     dump("money_map.json", mmap)
     md = [f"# 국내 시장 — {day} 마감 (생성 {summary['generated_at'][:16].replace('T', ' ')} KST, {summary['status']})", "",

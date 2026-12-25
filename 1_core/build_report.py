@@ -97,6 +97,12 @@ def main() -> int:
             print(f"[build_report] 실전 기록 채우기 실패: {ex}", file=sys.stderr)
     r = build(target, args.slot, weekend=args.weekend)
     r["warn"] = args.warn.strip()
+    if args.send:
+        try:
+            import signal_log
+            r["stuck"] = signal_log.stuck(r["send"])
+        except Exception as ex:  # noqa: BLE001
+            print(f"[build_report] 채점 멈춤 확인 실패: {ex}", file=sys.stderr)
     RESULTS.mkdir(exist_ok=True)
     stem = f"{target}_{args.slot}" + ("_weekend" if args.weekend else "")
     html_path, card = RESULTS / f"report_{stem}.html", RESULTS / f"report_{stem}.png"

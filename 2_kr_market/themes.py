@@ -51,6 +51,9 @@ GROUPS = [
 ]
 
 
+KODEX200 = DATA / "_scenario" / "069500.csv"      # hub_pm 후보 단계가 매일 갱신. _benchmarks\069500은 2026-09-28에서 멈춘 옛 파일
+
+
 def _watchlist() -> dict:
     return json.loads((CORE / "basket_watchlist.json").read_text(encoding="utf-8"))
 

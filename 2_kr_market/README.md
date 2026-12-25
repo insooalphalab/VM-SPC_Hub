@@ -15,6 +15,7 @@
   theme_extra.py         넓힘 종목 일봉 · 상장주식수(KIS)
   flow_flags.py          보유 · 관심 수급 표시
   holding_facts.py       보유 · 관심 사실 값 · 묶음
+  holding_risk.py        한 달 범위 · 실질 종목 수(직접 실행 = 채점)
   kr_calendar.py         국내 개장일 달력(KIS)
   vkospi.py              VKOSPI 일별(KIS)
   retail_etf.py          개인 쏠림 ETF 일봉 · 좌수(KIS)
@@ -37,6 +38,7 @@
 | `theme_extra.py` | 넓힘 종목 일봉 → `data\theme_extra\`, 상장주식수 → `data\theme_shares.csv`(30일마다) | hub_pm |
 | `flow_flags.py` | `holdings.json` 종목별 `flow`(연기금 · 기관 · 공매도 · 매물대) | export가 import |
 | `holding_facts.py` | `holdings.json` `facts` · `groups` | export가 import |
+| `holding_risk.py` | `facts.month` · `basket` | `holding_facts.py`가 import |
 | `kr_calendar.py` | `..\exchange\2_kr_market\kr_calendar.json` | hub_am 07:20 뒤 |
 | `vkospi.py` | `..\exchange\2_kr_market\vkospi.csv`(2003 – 누적) | hub_pm |
 | `futures_investor.py` | 코스피200 선물 투자자별 순매수(그날 값) → `data\futures_investor.csv`(2026-10-21 – 누적) | hub_pm (15:50 뒤만) |
