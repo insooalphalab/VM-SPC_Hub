@@ -306,7 +306,7 @@ MACRO_WORD = {"US_10Y": "미국 금리", "USDKRW": "환율", "WTI": "유가", "V
 
 
 def _hold_word(body: str) -> str:
-    return body.split(" · ", 1)[0].strip()          # "이익 실현 고려 · PBR 상단" → "이익 실현 고려"
+    return body.split(" · ", 1)[0].strip()          # "되돌림 주의 · PBR 상단" → "되돌림 주의"
 
 
 def _tg_holdings(r: dict) -> list[str]:

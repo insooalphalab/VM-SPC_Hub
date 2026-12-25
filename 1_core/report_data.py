@@ -215,12 +215,16 @@ def build(target: str, slot: str, weekend: bool = False, send: str | None = None
     return out
 
 
+STRONG_DOWN_TAIL = "이후 20일 시장보다 조금 뒤처지는 경향(참고 · 약함)"
+
+
 def holding_state(h: dict) -> dict:
     """보유 종목 하나의 지금 상태(2026-12-24 — "손절선 닿음 → 정리"가 닿은 날짜 없이 50번 되풀이되던 것을 고침).
 
     exit    기준일에 새로 닿은 청산 사건 "손절선 닿음"(→ 정리). 그날 리포트에서만 크게 보인다. 없으면 ""
     past    그 뒤로는 보유 칸에 작게 남기는 말 "10/13 손절선 닿음". 없으면 ""
-    verdict 추세 판단 "이익 실현 고려 · PBR 상단", 판단이 없으면 ""
+    verdict 추세 판단 "되돌림 주의 · PBR 상단", 판단이 없으면 ""
+    note    약함 등급의 추세 판단은 판단이 아니라 참고 줄로만 — "하락장 강한 종목 · 이후 …"(9.363). 없으면 ""
     grade   verdict의 등급 — exit · past에는 붙이지 않는다
     rank    "추세 강도 상위 14%" · track 매수 셋업 추적값(손절 · 목표 · 며칠째) 또는 None"""
     head, d = _r(h.get("head", "")), h.get("detail")
@@ -228,14 +232,16 @@ def holding_state(h: dict) -> dict:
         t = d.get("track") or {}
         ev, new = t.get("event") or "", t.get("event_ago") == 0
         v = "" if d["trend_verdict"] == "판단 없음" else _r(d["trend_verdict"])
+        note = f"{v} · {STRONG_DOWN_TAIL}" if v and d["trend_grade"] == "약함" else ""
+        v = "" if note else v
         return {"exit": ev if new else "", "past": f"{_md(t['event_date'])} {ev}" if ev and not new else "",
-                "verdict": v, "grade": d["trend_grade"] if v else "", "rank": d["rank"], "track": d.get("track")}
+                "verdict": v, "note": note, "grade": d["trend_grade"] if v else "", "rank": d["rank"], "track": d.get("track")}
     # 2026-12-23까지의 정리본(자세한 값 없음) — 머리 문구에서 읽는다. 날짜를 모르므로 새 사건으로 보지 않음
     rank, _, body = head.partition("→")
     body = body.replace("(검증됨)", "").strip()
     ended = body.endswith("정리")
     v = "" if ended or "판단 없음" in body else body
-    return {"exit": "", "past": body.split("→")[0].strip() if ended else "", "verdict": v, "grade": h.get("verdict", "") if v else "",
+    return {"exit": "", "past": body.split("→")[0].strip() if ended else "", "verdict": v, "note": "", "grade": h.get("verdict", "") if v else "",
             "rank": rank.replace("보유 ·", "").strip(), "track": None}
 
 
@@ -282,8 +288,6 @@ def regime_kind(h: dict) -> str:
     if b.get("low_hit"):
         return "low"
     n, d = bool(b.get("night_hit")), bool(b.get("deep_hit"))
-    if n and not d and "이익 실현" in holding_state(h)["verdict"]:      # 이미 뜬 종목에서는 새 정보가 거의 없음(9.362)
-        return ""
     return "" if n == d else "night" if n else "deep"
 
 

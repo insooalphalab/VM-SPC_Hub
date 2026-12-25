@@ -166,6 +166,7 @@ def _html_holdings(r: dict) -> list[str]:
         rank = s["rank"]
         x = h.get("facts") or {}
         W, Rf = flow_warn(h, r["date"])
+        Rf = ([s["note"]] if s["note"] else []) + Rf
         ab, ab_warn = absorb_note(h)
         warns = ([" · ".join(W) + f" — {FLOW_WARN_TAIL}"] if W else []) + ([ab] if ab_warn else [])
         P.append('<div class="card hc">')

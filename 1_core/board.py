@@ -65,8 +65,8 @@ def cautions(r: dict) -> list[dict]:
     out = []
     for h in r.get("holdings", []):
         s = holding_state(h)
-        if s["verdict"] and not s["exit"]:                                # 청산 사건이 난 날은 그 말만(정리와 이익 실현 고려를 함께 내지 않음)
-            head, _, more = s["verdict"].partition(" · ")                # "이익 실현 고려 · PBR 상단" → 뒤쪽은 작은 글로
+        if s["verdict"] and not s["exit"]:                                # 청산 사건이 난 날은 그 말만(정리와 추세 판단을 함께 내지 않음)
+            head, _, more = s["verdict"].partition(" · ")                # "되돌림 주의 · PBR 상단" → 뒤쪽은 작은 글로
             out.append({"name": h["name"], "who": "보유", "head": head, "ok": s["grade"] == "검증됨", "flow": False,
                         "sub": [x for x in (" · ".join(y for y in (s["rank"], more) if y), s["past"]) if x]})
     for h in r.get("holdings", []) + r.get("watch", []):
@@ -205,6 +205,8 @@ def _hold_detail(h: dict, s: dict) -> str:
     o = ""
     if s["verdict"]:
         o += f'<p class="vd">{esc(s["rank"])} → {esc(s["verdict"])} {badge(s["grade"] == "검증됨")}</p>'
+    if s["note"]:
+        o += f'<div class="ev" style="margin:0 0 8px">{esc(s["note"])}</div>'
     if s["past"]:
         o += f'<div class="ev" style="margin:0 0 8px">{esc(_md(t["sig"]) + " " + t["kind"] + " → " if t else "")}{esc(s["past"])}</div>'
     if f.get("chart"):
@@ -423,7 +425,7 @@ GLOSSARY = [
     ("수면 그림", "수면이 250일선(최근 250일 평균). 잠수함은 그 아래, 기구는 그 위에 있는 종목이고 숫자는 얼마나 떨어져 있나."),
     ("동물", "코스피 장세. 곰 = 하락장, 황소 = 상승장, 게 = 횡보 · 전환. 지금 상태일 뿐 전망이 아니다."),
     ("추세 강도", "60일선 · 120일선 · 52주 고가 · 3 – 12개월 수익률 순위의 평균."),
-    ("PBR 상단", "PBR이 자기 5년 중 상위 20%. 횡보 · 하락장의 약세 판단 종목 중 이 경우는 이후 덜 약했다."),
+    ("PBR 상단", "PBR이 자기 5년 중 상위 20%. 횡보장의 되돌림 주의 종목 중 이 경우는 이후 덜 약했다. 하락장 강한 종목은 이 경우 표시하지 않는다."),
     ("이탈일", "박스 아래로 깨진 날. 하락장에서는 그날 외인 · 기관이 받아 준 종목이 판 종목보다 이후 20일 나았다."),
     ("수급 경고", "연기금 5일 이상 연속 순매수. 이후 시장보다 약한 경향이라 주의로 본다."),
     ("내일 평소 범위", "평소 움직임대로라면 머무는 범위."),

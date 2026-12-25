@@ -124,7 +124,7 @@ class FarHigh(unittest.TestCase):
 
 class RegimeFlags(unittest.TestCase):
     def test_overlap_and_missing_say_nothing(self):
-        from report_data import flow_warn
+        from report_data import flow_warn, holding_state
         h = lambda n, d: {"flow": {"flow_date": "2026-12-24", "regime": {"night20": 0.12, "far": -0.6, "night_hit": n, "deep_hit": d}}}
         self.assertEqual(flow_warn(h(True, False), "2026-12-24"), (["밤사이 20일 +12% · 개인 순매도"], []))
         W, R = flow_warn(h(False, True), "2026-12-24")
@@ -133,8 +133,11 @@ class RegimeFlags(unittest.TestCase):
         for x in (h(True, True), h(False, False), {"flow": {"flow_date": "2026-12-24"}}):
             self.assertEqual(flow_warn(x, "2026-12-24"), ([], []))
         self.assertEqual(flow_warn(h(True, False), "2026-12-25"), ([], []))
-        dup = h(True, False) | {"detail": {"trend_verdict": "이익 실현 고려", "trend_grade": "검증됨", "rank": ""}}
-        self.assertEqual(flow_warn(dup, "2026-12-24"), ([], []))
+        weak = h(True, False) | {"detail": {"trend_verdict": "하락장 강한 종목", "trend_grade": "약함", "rank": ""}}
+        self.assertEqual(len(flow_warn(weak, "2026-12-24")[0]), 1)       # 검증된 경고는 약함 참고에 가리지 않음(9.363)
+        s = holding_state(weak)
+        self.assertEqual(s["verdict"], "")                               # 약함은 판단 · 텔레그램이 아니라 참고 줄로만
+        self.assertIn("참고 · 약함", s["note"])
         up = {"flow": {"flow_date": "2026-12-24", "regime": {"lowdays": 40, "low_hit": True}}}
         self.assertEqual(flow_warn(up, "2026-12-24"), (["1년 최저가 뒤 40거래일 · 거래대금 큰 종목"], []))
 
