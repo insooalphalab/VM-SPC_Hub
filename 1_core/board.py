@@ -79,10 +79,8 @@ def cautions(r: dict) -> list[dict]:
             W, _ = flow_warn(h, r["date"])
             if W:
                 f = h["flow"]
-                p, i = f.get("pension_flag"), f.get("inst_flag")
-                n = " · ".join(x for x in (f"연기금 {f['pension_streak']}일 연속" if p else "", f"기관 20일 중 {f['inst_days20']}일" if i else "") if x)
-                out.append({"name": h["name"], "who": who, "head": "연기금 · 기관 꾸준 매수" if p and i else "연기금 연속 매수" if p else "기관 꾸준 매수",
-                            "ok": True, "flow": True, "sub": [n, FLOW_WARN_TAIL]})
+                out.append({"name": h["name"], "who": who, "head": "연기금 연속 매수",
+                            "ok": True, "flow": True, "sub": [f"연기금 {f['pension_streak']}일 연속", FLOW_WARN_TAIL]})
     return out
 
 
@@ -421,7 +419,7 @@ GLOSSARY = [
     ("추세 강도", "60일선 · 120일선 · 52주 고가 · 3 – 12개월 수익률 순위의 평균."),
     ("PBR 상단", "PBR이 자기 5년 중 상위 20%. 횡보 · 하락장의 약세 판단 종목 중 이 경우는 이후 덜 약했다."),
     ("이탈일", "박스 아래로 깨진 날. 하락장에서는 그날 외인 · 기관이 받아 준 종목이 판 종목보다 이후 20일 나았다."),
-    ("수급 경고", "연기금 5일 이상 연속 순매수, 또는 기관이 20일 중 15일 이상 순매수. 이후 시장보다 약한 경향이라 주의로 본다."),
+    ("수급 경고", "연기금 5일 이상 연속 순매수. 이후 시장보다 약한 경향이라 주의로 본다."),
     ("내일 평소 범위", "평소 움직임대로라면 머무는 범위."),
     ("한 달 범위", "20거래일 뒤 종가가 10번 중 8번 머무는 폭. 방향이 아니라 크기다. 2021 – 2026년 848종목 채점에서 79.7%가 안에 들었고, 크게 움직인 2026년은 76%."),
     ("n종목처럼", "같은 금액으로 나눠 가졌을 때 실제로 위험이 나뉜 종목 수. 1에 가까우면 한 종목에 몰아 산 것과 비슷하다."),

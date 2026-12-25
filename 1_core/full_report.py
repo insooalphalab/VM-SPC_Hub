@@ -36,8 +36,8 @@ def flow_evidence_html(r: dict) -> str:
         P.append(f"<tr><td>{_e(h['name'])}{'' if h.get('hold') else ' (관심)'}</td><td>{_e(f.get('pension_streak', '–'))}일</td>"
                  f"<td>{_e(f.get('inst_days20', '–'))}일 · 합 {f.get('inst_sum20', 0) / 100:+,.0f}억</td><td>{_e(sp)}</td><td>{_e(ov)}</td></tr>")
     P.append("</table>")
-    P.append("<p>경고 = 연기금 연속 순매수 5일 이상 · 기관합계 20일 중 15일 이상 순매수(20일 합 > 0) — 보유 · 관찰 주의용, 매수 신호 아님.</p>")
-    P.append(f"<p>참고 = 공매도 거래대금 비중 20일 평균 상위 10%(기준일 {_e(sd or '–')}) · 매물대 = 250일 거래량 중 현재가 위 0 – 20% 구간 비중 상위 10%.</p>"
+    P.append("<p>경고 = 연기금 연속 순매수 5일 이상 — 보유 · 관찰 주의용, 매수 신호 아님.</p>")
+    P.append(f"<p>참고 = 기관합계 20일 중 15일 이상 순매수(20일 합 > 0) · 공매도 거래대금 비중 20일 평균 상위 10%(기준일 {_e(sd or '–')}) · 매물대 = 250일 거래량 중 현재가 위 0 – 20% 구간 비중 상위 10%.</p>"
              "<p>투자자별 값은 16:00 기준 KRX 잠정치일 수 있음.</p></details>")
     return "".join(P)
 

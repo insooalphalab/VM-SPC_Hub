@@ -264,7 +264,8 @@ def absorb_note(h: dict) -> tuple[str, bool]:
 
 
 # ── 보유 · 관심 수급 경고(VM-SPC Core 9.322 · 9.325 · 9.326, 2026-10-14 사용자 승인) ──────────────────────
-# 연기금 연속 순매수 5일+ · 기관합계 20일 중 15일+ 순매수 = 경고(검증됨, 이후 1년까지 시장보다 약함). 공매도 비중 상위 10% = 참고(9.325 약함).
+# 연기금 연속 순매수 5일+ = 경고(검증됨, 상장폐지 종목을 넣은 재검증 9.359 진행 중). 기관합계 20일 중 15일+ 순매수 = 참고
+# (9.358에서 검증됨 → 약함, 2026-12-25 사용자 승인으로 낮춤). 공매도 비중 상위 10% = 참고(9.325 약함).
 # 값은 2_kr holdings.json 종목별 flow(flow_flags.py). 투자자별 기준일이 리포트 기준일과 다르면 쓰지 않음.
 FLOW_WARN_TAIL = "이후 시장보다 약한 경향"
 
@@ -277,7 +278,7 @@ def flow_warn(h: dict, day: str) -> tuple[list[str], list[str]]:
         if f.get("pension_flag"):
             W.append(f"연기금 {f['pension_streak']}일 연속 순매수")
         if f.get("inst_flag"):
-            W.append(f"기관 20일 중 {f['inst_days20']}일 순매수")
+            R.append(f"기관 20일 중 {f['inst_days20']}일 순매수")
     if f.get("short_flag"):
         R.append(f"공매도 비중 상위 {max(1, round((1 - f['short_rank']) * 100))}%")
     if f.get("overhang_flag"):
@@ -290,7 +291,7 @@ def _flow_kind(h: dict, day: str) -> str:
     f = h.get("flow") or {}
     if f.get("flow_date") != day:
         return ""
-    return " · ".join(w for w, ok in (("연기금 연속 매수", f.get("pension_flag")), ("기관 꾸준 매수", f.get("inst_flag"))) if ok)
+    return "연기금 연속 매수" if f.get("pension_flag") else ""
 
 
 def _names(xs: list, k: str = "theme", n: int = 3) -> str:
