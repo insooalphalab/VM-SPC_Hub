@@ -133,6 +133,8 @@ class RegimeFlags(unittest.TestCase):
         for x in (h(True, True), h(False, False), {"flow": {"flow_date": "2026-12-24"}}):
             self.assertEqual(flow_warn(x, "2026-12-24"), ([], []))
         self.assertEqual(flow_warn(h(True, False), "2026-12-25"), ([], []))
+        dup = h(True, False) | {"detail": {"trend_verdict": "이익 실현 고려", "trend_grade": "검증됨", "rank": ""}}
+        self.assertEqual(flow_warn(dup, "2026-12-24"), ([], []))
         up = {"flow": {"flow_date": "2026-12-24", "regime": {"lowdays": 40, "low_hit": True}}}
         self.assertEqual(flow_warn(up, "2026-12-24"), (["1년 최저가 뒤 40거래일 · 거래대금 큰 종목"], []))
 

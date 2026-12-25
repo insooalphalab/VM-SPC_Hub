@@ -282,6 +282,8 @@ def regime_kind(h: dict) -> str:
     if b.get("low_hit"):
         return "low"
     n, d = bool(b.get("night_hit")), bool(b.get("deep_hit"))
+    if n and not d and "이익 실현" in holding_state(h)["verdict"]:      # 이미 뜬 종목에서는 새 정보가 거의 없음(9.362)
+        return ""
     return "" if n == d else "night" if n else "deep"
 
 
