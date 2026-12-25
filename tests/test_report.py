@@ -110,16 +110,31 @@ class RealReport(unittest.TestCase):
 class FarHigh(unittest.TestCase):
     def test_note_only_in_uptrend_and_below_half(self):
         from report_data import far_high_note
-        h = lambda v: {"facts": {"dd250h": v}}
+        h = lambda v, verdict="약세": {"facts": {"dd250h": v}, "detail": {"trend_verdict": verdict, "trend_grade": "", "rank": ""}}
         up, dn = {"regime": {"state": "상승장"}}, {"regime": {"state": "하락장"}}
         self.assertIn("-59%", far_high_note(h(-59.4), up))
-        for a, r in ((h(-49.9), up), (h(-59.4), dn), ({"facts": {}}, up), ({}, up), (h(-59.4), {"regime": None})):
+        for a, r in ((h(-49.9), up), (h(-59.4), dn), ({"facts": {}}, up), ({}, up), (h(-59.4), {"regime": None}), (h(-59.4, "판단 없음"), up), ({"facts": {"dd250h": -59.4}}, up)):
             self.assertEqual(far_high_note(a, r), "")
 
     def test_institution_flag_is_reference_not_warning(self):
         from report_data import flow_warn
         f = {"flow": {"flow_date": "2026-12-24", "inst_flag": True, "inst_days20": 16}}
         self.assertEqual(flow_warn(f, "2026-12-24"), ([], ["기관 20일 중 16일 순매수"]))
+
+
+class RegimeFlags(unittest.TestCase):
+    def test_overlap_and_missing_say_nothing(self):
+        from report_data import flow_warn
+        h = lambda n, d: {"flow": {"flow_date": "2026-12-24", "regime": {"night20": 0.12, "far": -0.6, "night_hit": n, "deep_hit": d}}}
+        self.assertEqual(flow_warn(h(True, False), "2026-12-24"), (["밤사이 20일 +12% · 개인 순매도"], []))
+        W, R = flow_warn(h(False, True), "2026-12-24")
+        self.assertEqual((W, len(R)), ([], 1))
+        self.assertIn("오른다는 뜻 아님", R[0])
+        for x in (h(True, True), h(False, False), {"flow": {"flow_date": "2026-12-24"}}):
+            self.assertEqual(flow_warn(x, "2026-12-24"), ([], []))
+        self.assertEqual(flow_warn(h(True, False), "2026-12-25"), ([], []))
+        up = {"flow": {"flow_date": "2026-12-24", "regime": {"lowdays": 40, "low_hit": True}}}
+        self.assertEqual(flow_warn(up, "2026-12-24"), (["1년 최저가 뒤 40거래일 · 거래대금 큰 종목"], []))
 
 
 if __name__ == "__main__":

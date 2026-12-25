@@ -127,7 +127,6 @@ def _html_kr(r: dict) -> list[str]:
                      + (f" · 수급 경고 {nw_}" if nw_ else "") + "</summary><table>")
             for h in r["watch"]:
                 W, R = flow_warn(h, r["date"])
-                R += [x for x in (far_high_note(h, r),) if x]
                 fw = (f'<br><span class="fw">⚠ {_e(" · ".join(W))} — {FLOW_WARN_TAIL}</span>' if W else "") + \
                      (f'<br><span class="sub">참고: {_e(" · ".join(R))}</span>' if R else "")
                 P.append(f'<tr><td>{_e(h["name"])}</td><td>{_e(_r(h.get("head", "")))}{fw}</td><td>{_e(_r(h.get("verdict", "")))}</td></tr>')

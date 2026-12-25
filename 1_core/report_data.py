@@ -266,8 +266,23 @@ def absorb_note(h: dict) -> tuple[str, bool]:
 # ── 보유 · 관심 수급 경고(VM-SPC Core 9.322 · 9.325 · 9.326, 2026-10-14 사용자 승인) ──────────────────────
 # 연기금 연속 순매수 5일+ = 경고(상장폐지 종목을 넣은 9.359에서 60일 검증됨 유지 · 빼기 20일은 약함 경계). 기관합계 20일 중 15일+ 순매수 = 참고
 # (9.358에서 검증됨 → 약함, 2026-12-25 사용자 승인으로 낮춤). 공매도 비중 상위 10% = 참고(9.325 약함).
+# 장세별 신호(2026-12-25 사용자 승인) — 상승장(9.362): 거래대금 큰 쪽 ∧ 1년 최저가 뒤 얼마 안 됨 = 경고(60일). 하락장(9.361): 밤사이 오름 ∧ 개인 매도 = 경고(20일), 1년 고가에서 많이 빠짐 ∧ 기관 매도 = 참고(60일 덜 빠짐, 오른다는 뜻 아님).
+# 두 가지가 겹친 종목은 10년 동안 95건뿐이라 말하지 않는다. flow.regime은 상승장 · 하락장인 날만 있다(2_kr regime_flags.py).
 # 값은 2_kr holdings.json 종목별 flow(flow_flags.py). 투자자별 기준일이 리포트 기준일과 다르면 쓰지 않음.
 FLOW_WARN_TAIL = "이후 시장보다 약한 경향"
+
+
+KIND_WORD = {"night": "밤사이 상승·개인 매도", "low": "1년 바닥 뒤 얼마 안 됨"}
+DEEP_TAIL = "하락장에서 60일 동안 시장보다 덜 빠지는 경향(오른다는 뜻 아님)"
+
+
+def regime_kind(h: dict) -> str:
+    """장세별 신호 — "low"(상승장 피하기) · "night"(하락장 피하기) · "deep"(하락장 덜 빠짐) · ""(없음이거나 겹침)."""
+    b = (h.get("flow") or {}).get("regime") or {}
+    if b.get("low_hit"):
+        return "low"
+    n, d = bool(b.get("night_hit")), bool(b.get("deep_hit"))
+    return "" if n == d else "night" if n else "deep"
 
 
 def flow_warn(h: dict, day: str) -> tuple[list[str], list[str]]:
@@ -279,6 +294,12 @@ def flow_warn(h: dict, day: str) -> tuple[list[str], list[str]]:
             W.append(f"연기금 {f['pension_streak']}일 연속 순매수")
         if f.get("inst_flag"):
             R.append(f"기관 20일 중 {f['inst_days20']}일 순매수")
+        if (k := regime_kind(h)) == "night":
+            W.append(f"밤사이 20일 {f['regime']['night20'] * 100:+.0f}% · 개인 순매도")
+        elif k == "low":
+            W.append(f"1년 최저가 뒤 {f['regime']['lowdays']}거래일 · 거래대금 큰 종목")
+        elif k == "deep":
+            R.append(f"1년 고가 대비 {f['regime']['far'] * 100:.0f}% · 기관 순매도 — {DEEP_TAIL}")
     if f.get("short_flag"):
         R.append(f"공매도 비중 상위 {max(1, round((1 - f['short_rank']) * 100))}%")
     if f.get("overhang_flag"):
@@ -290,9 +311,10 @@ FAR_HIGH = -50.0
 
 
 def far_high_note(h: dict, r: dict) -> str:
-    """상승장에서 1년 고가 대비 −50% 이하 — 참고 문구, 아니면 "". 전 종목으로는 검증됨이지만 테마 묶음 안에서는 약해(9.360) 경고로 올리지 않는다."""
+    """상승장에서 이미 "약세" 판단인 종목이 1년 고가 대비 −50% 이하 — 참고 문구, 아니면 "".
+    약세가 아닌 종목에서는 검증되지 않았고 테마 묶음 안에서는 약하다(9.360) — 추세 판단이 없는 관심 종목에는 붙이지 않고, 경고로도 올리지 않는다."""
     dd = (h.get("facts") or {}).get("dd250h")
-    if dd is None or dd > FAR_HIGH or (r.get("regime") or {}).get("state") != "상승장":
+    if dd is None or dd > FAR_HIGH or (r.get("regime") or {}).get("state") != "상승장" or "약세" not in holding_state(h)["verdict"]:
         return ""
     return f"1년 고가 대비 {dd:.0f}% — 상승장에서는 이후 뒤처지는 경향"
 
@@ -302,7 +324,7 @@ def _flow_kind(h: dict, day: str) -> str:
     f = h.get("flow") or {}
     if f.get("flow_date") != day:
         return ""
-    return "연기금 연속 매수" if f.get("pension_flag") else ""
+    return " · ".join(x for x in ("연기금 연속 매수" if f.get("pension_flag") else "", KIND_WORD.get(regime_kind(h), "")) if x)
 
 
 def _names(xs: list, k: str = "theme", n: int = 3) -> str:

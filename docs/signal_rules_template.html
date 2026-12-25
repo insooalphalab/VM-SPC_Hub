@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VM-Hub 신호 아키텍처</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F2E8CC;--ink:#1c1c22;--mute:#5f5a4e;--panel:#FFFDF6;--rule:#d8cdae;--main:#14705f;--main-soft:#dcece4;--ok:#14705f;--bad:#b91f2c;--bad-soft:#f8ddd9;--warn:#FFC71F;--warn-soft:#FBEFC9;--data:#e3e9f6;--code:#F5EDD6;--on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191815;--ink:#ece7da;--mute:#b0a896;--panel:#24221d;--rule:#454034;--main:#58b8a2;--main-soft:#1f3831;--ok:#58b8a2;--bad:#f08078;--bad-soft:#43231f;--warn-soft:#3b3219;--data:#27314a;--code:#1e1c18;--on:#14130f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #1B5CCB;outline-offset:2px}
+h1{font-size:clamp(23px,2.8vw,32px);line-height:1.3;font-weight:900;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;line-height:1.35;font-weight:900;margin:0 0 10px;text-wrap:balance}h3{font-size:17px;font-weight:700;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 10px;text-wrap:pretty}.mute{color:var(--mute)}
+code,pre{font-family:Consolas,"D2Coding",monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--rule);padding:12px 14px;border-radius:6px;overflow:auto;margin:0}
+header{position:sticky;top:0;z-index:5;background:#1c1c22;color:#fff;padding:10px max(3vw,16px)}
+header>div{max-width:1340px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+header strong{font-size:17px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{min-height:40px;padding:0 13px;border:1px solid #66646e;border-radius:6px;background:none;font-size:15px}
+nav button:hover{border-color:#fff}nav [aria-current=page]{background:#fff;border-color:#fff;color:#1c1c22;font-weight:700}
+main{max-width:1340px;margin:0 auto;padding:18px 0 48px;width:min(1340px,100% - max(6vw,32px))}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--ink);padding:11px 14px}
+.kpi span{display:block;font-size:14px;color:var(--mute)}.kpi b{display:block;font-size:26px;font-weight:900;line-height:1.3}.kpi small{display:block;font-size:14px;color:var(--mute);line-height:1.45}
+.k0{border-top-color:var(--main)}.k2{border-top-color:var(--warn)}.k4{border-top-color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--rule);padding:20px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+.even{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>.card,.even>.card{margin:0 0 16px}
+.page{display:none}.page.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.btn{min-height:40px;padding:0 13px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-size:15px;font-weight:500}
+.btn:hover{background:var(--code)}.btn[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on);font-weight:700}
+.st{display:inline-block;width:80px;text-align:center;font-size:14px;font-weight:700;line-height:1;padding:5px 0;border:1.5px solid var(--ink);border-radius:6px;white-space:nowrap}
+.s0{background:var(--main);border-color:var(--main);color:var(--on)}.s2{background:var(--warn);border-color:var(--warn);color:#1c1c22}.s3{border-style:dashed}.s4{border-color:var(--rule);color:var(--mute)}
+.lead{font-size:20px;line-height:1.6;margin:0;max-width:44em}
+/* 쉽게 보기 */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.flow>div,.ans>div{border:1px solid var(--rule);border-top:4px solid var(--main);padding:13px 14px}
+.flow b{display:block;font-size:25px;font-weight:900;line-height:1.35}.flow p,.ans p{margin:0;font-size:15px}
+.ans{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ans>div{border-top-color:var(--mute)}.ans .ok{border-top-color:var(--main)}.ans .warn{border-top-color:var(--warn)}.ans .bad{border-top-color:var(--bad)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 18px}dt{font-weight:700}dd{margin:0}
+ul,ol{margin:0;padding-left:15px}dd,.link{text-wrap:balance}li{padding:2px 0}
+.words{grid-template-columns:110px 1fr 110px 1fr}
+/* 흐름도 */
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--code)}
+.vp{overflow:auto;padding:14px}.vp svg{display:block;margin:0 auto;height:auto}
+.vp path{fill:none;stroke:var(--mute);stroke-width:1.6}.vp text{font-size:13px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--panel);stroke-width:6px}
+.vp marker path{fill:var(--mute);stroke:none}
+.box{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel);padding:4px 6px;line-height:1.35;font-size:14px}
+.box b{display:block;font-size:15px}.box:hover{border-color:var(--main)}
+.data{background:var(--data);border-radius:22px}.gate{background:var(--warn-soft)}.out{background:var(--main-soft)}.no{background:var(--code);border-style:dashed}
+.box[aria-pressed=true]{border-color:var(--main);box-shadow:0 0 0 3px var(--main)}
+.box:focus-visible{outline-offset:-4px}
+.note{background:var(--bad-soft);border-left:4px solid var(--bad);padding:9px 13px;margin:10px 0}
+.rel{list-style:none;padding:0}.rel li{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center;border-top:1px solid var(--rule);padding:3px 0}
+.rel button{background:none;border:0;padding:0;text-align:left;min-height:40px;text-wrap:balance}.rel button:hover{color:var(--main);text-decoration:underline;text-underline-offset:4px}
+/* 절차 · 범위 */
+.brow{display:grid;grid-template-columns:120px 1fr;border-top:1px solid var(--rule);padding:11px 0;gap:14px}.brow>b small{display:block;font-weight:400;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.chip{min-height:36px;padding:4px 11px;border:1.5px solid var(--ink);border-radius:5px;background:none;font-size:15px;text-align:left}
+.chip.s0{background:var(--main)}.chip.s2{background:var(--warn)}.chip.s3{border-style:dashed}.chip:hover{text-decoration:underline;text-underline-offset:4px}.used .dim{opacity:.3}
+.route{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 18px}.route button{min-height:58px;border:1.5px solid var(--rule);border-radius:6px;background:none;line-height:1.35;font-size:15px}.route small{display:block;font-size:13px}
+.route [aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on);font-weight:700}
+ol.do{list-style:none;padding:0;counter-reset:s}ol.do li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;padding:9px 0;border-top:1px solid var(--rule)}ol.do li::before{content:counter(s);font-weight:900;color:var(--main)}ol.do small{grid-column:2;font-size:15px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:baseline;font-weight:400}thead th{font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);white-space:nowrap}
+td{font-variant-numeric:tabular-nums}.sc{overflow-x:auto}.nw{white-space:nowrap}
+/* 신호 하나씩 */
+.pick{grid-template-columns:minmax(320px,1fr) minmax(0,1.35fr)}
+.list h3{font-size:15px;color:var(--mute);margin:16px 0 4px}.list h3:first-child{margin-top:0}
+.list button{display:grid;grid-template-columns:28px 1fr 80px;gap:8px;align-items:center;width:100%;min-height:44px;padding:5px 8px;border:0;border-top:1px solid var(--rule);background:none;text-align:left;line-height:1.4}
+.list button>span:nth-child(2){text-wrap:balance}
+.list button:hover{background:var(--code)}.list button[aria-pressed=true]{background:var(--main-soft);font-weight:700}.list i{font-style:normal;color:var(--mute);font-size:14px}
+#one{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.why{font-size:19px;font-weight:500;line-height:1.55;margin:10px 0 16px;text-wrap:balance}.lab{font-size:14px;font-weight:700;color:var(--mute);margin:14px 0 3px}
+.hit{display:grid;grid-template-columns:90px 1fr 46px;gap:5px 12px;align-items:center;font-size:15px;max-width:560px}.hit i{display:block;height:15px;border-radius:3px;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat var(--code)}.hit b{text-align:right;font-variant-numeric:tabular-nums}
+.ex{background:var(--code);padding:12px 14px;border-radius:6px}.ex dl{grid-template-columns:minmax(100px,150px) 1fr;gap:4px 14px;font-size:15px}.ex dt{font-weight:400;color:var(--mute)}.ex p{margin:9px 0 0;font-weight:700}
+.at{font-size:14px;color:var(--mute);margin:14px 0 0;overflow-wrap:anywhere}
+.find{display:grid;grid-template-columns:1fr repeat(3,auto);gap:8px;margin-bottom:10px}.find>*{min-height:42px;padding:0 11px;border:1px solid var(--mute);border-radius:6px;background:var(--panel)}
+.link{background:none;border:0;padding:0;text-align:left;min-height:32px}.link:hover{color:var(--main);text-decoration:underline;text-underline-offset:4px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px}.g4>div{border-top:3px solid var(--ink);padding-top:9px}.g4 b{display:block;line-height:1.45;text-wrap:balance}.g4 .big{font-size:21px;font-weight:900}.g4 p{margin:3px 0 0;font-size:15px}
+@media(max-width:1000px){.two,.even,.pick{grid-template-columns:1fr;gap:0}.kpis{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:1fr}.ans,.g4{grid-template-columns:1fr 1fr}.route{grid-template-columns:repeat(4,1fr)}.words{grid-template-columns:110px 1fr}#one{position:static;max-height:none;scroll-margin-top:12px}header{position:static}}
+@media(max-width:640px){main{width:calc(100% - 24px)}.card{padding:16px 14px}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:10px 12px}.ans,.g4{grid-template-columns:1fr}.find{grid-template-columns:1fr 1fr 1fr}.find input{grid-column:1/-1}.find select{padding:0 4px;width:100%}.brow{grid-template-columns:1fr;gap:6px}header{padding:12px}nav button{padding:0 11px}.lead{font-size:18px}.why{font-size:17px}
+.tb,.tb tbody,.tb tr{display:block}.tb thead{display:none}.tb tr{border-bottom:1px solid var(--rule);padding:9px 0}.tb td{display:grid;grid-template-columns:84px 1fr;border:0;padding:3px 0;align-items:center}.tb td::before{content:attr(data-h);color:var(--mute);font-size:14px}}
+</style></head><body>
+<header><div><strong>VM-Hub 신호 아키텍처</strong><nav aria-label="페이지" id="nav"></nav></div></header>
+<main><div class="kpis" id="kpis"></div>
+
+<section class="page" id="p-eli"><div class="card"><h2>한 줄로 말하면</h2><p class="lead" id="lead"></p></div>
+<div class="card"><h2>어떻게 돌아갑니까? (5단계)</h2><div class="flow" id="flow"></div></div>
+<div class="card"><h2>리포트는 이렇게 대답합니다</h2><div class="ans" id="ans"></div></div>
+<div class="even"><div class="card"><h2>자료는 어디서 옵니까?</h2><dl id="src"></dl></div><div class="card"><h2>왜 믿을 수 있습니까?</h2><ul id="trust"></ul></div></div>
+<div class="card"><h2>아직 못 하는 것</h2><ul id="todo"></ul></div>
+<div class="card"><h2>낱말 풀이</h2><dl class="words" id="words"></dl></div></section>
+
+<section class="page" id="p-arch"><div class="card"><h1>자료 → 시장 이름 → 신호 → 검증 → 리포트</h1><p class="mute">상자를 누르세요. 하는 일, 파일, 관련 규칙이 나옵니다.</p><div class="row" id="views"></div></div>
+<div class="two"><div class="card" style="padding:0"><div class="bar"><strong id="vt"></strong><div class="row"><button class="btn" id="zo" aria-label="작게">−</button><span id="zp">100%</span><button class="btn" id="zi" aria-label="크게">+</button></div></div><div class="vp" id="vp"></div></div><aside class="card" id="node" aria-live="polite"></aside></div></section>
+
+<section class="page" id="p-ste"><div class="card"><div class="row" style="justify-content:space-between"><h2>1. 범위: 지금 쓰는 신호와 쓰지 않는 신호</h2><div class="row"><button class="btn" id="sa">전체 보기</button><button class="btn" id="su">쓰는 것만</button></div></div><div id="scope"></div></div>
+<div class="card"><h2>2. 판단 절차 (8단계)</h2><p class="mute">한 줄에 할 일이 하나입니다. 참고와 주의는 작은 글로 따로 적었습니다.</p><div class="route" id="route"></div><div id="step" aria-live="polite"></div></div>
+<div class="card"><h2>3. 날마다 도는 시간표</h2><table class="tb"><thead><tr><th>시각</th><th>하는 일</th><th>텔레그램</th></tr></thead><tbody id="sch"></tbody></table></div></section>
+
+<section class="page" id="p-sig"><div class="two pick"><div class="card list" id="list"></div><div class="card" id="one" aria-live="polite"></div></div></section>
+
+<section class="page" id="p-data"><div class="card"><h2>신호를 찾고 확인한 결과</h2><div class="g4" id="ver"></div></div>
+<div class="card"><h2>신호 성적표</h2><div class="find"><input id="fq" type="search" placeholder="찾을 낱말 (예: 연기금)" aria-label="찾을 낱말"><select id="fa" aria-label="종류"></select><select id="fs" aria-label="상태"></select><select id="fr" aria-label="시장"><option value="">모든 시장</option><option value="bull">상승장</option><option value="crab">횡보장</option><option value="bear">하락장</option></select></div><p class="mute" id="fc" role="status"></p><table class="tb"><thead><tr><th>번호</th><th>신호</th><th>상태</th><th>앞 기간</th><th>최근 기간</th><th>등급</th><th>기록</th></tr></thead><tbody id="tab"></tbody></table></div>
+<div class="card"><h2>종목 100개로 보면 몇 개가 맞았습니까?</h2><p>신호는 생각보다 자주 틀립니다. “아무 종목”은 신호 없이 골랐을 때입니다. 몇 종목이 아주 크게 올라 평균을 끌어올립니다. 그래서 아무 종목이나 골라도 약 60개는 평균보다 뒤처집니다.</p><div class="even" id="hits"></div></div></section>
+
+<section class="page" id="p-hand"><div class="card"><h2>지금 상태와 다음 할 일</h2><table class="tb"><thead><tr><th>상태</th><th>내용</th><th>때</th></tr></thead><tbody id="state"></tbody></table></div>
+<div class="card"><h2>지켜야 할 원칙 8가지</h2><div class="g4" id="prin"></div></div>
+<div class="card"><h2>파일 지도</h2><table class="tb"><thead><tr><th>파일</th><th>하는 일</th></tr></thead><tbody id="files"></tbody></table></div>
+<div class="card"><h2>실행 명령 (PowerShell)</h2><pre id="cmd"></pre></div><p class="mute">만든 날 <span id="day"></span>. 과거의 예는 실제 기록입니다. 결과를 크기 순으로 세우고 가운데 것을 뽑았습니다. 문장은 STE-100(쉬운 기술 영어)의 원칙을 한국어에 맞추어 썼습니다.</p></section>
+</main>
+<script>
+const D=/*DATA*/null,H=D.hub,R=D.rules,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ST=['쓰는 중','참고','지켜보기','후보','쓰지 않음'];
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),B=s=>E(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'),li=a=>a.map(x=>`<li>${E(x)}</li>`).join(''),dl=a=>a.map(([k,v])=>`<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join('');
+const badge=r=>`<span class="st s${ST.indexOf(r.st)}">${r.st}</span>`,press=(sel,f)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',!!f(b))),n=s=>R.filter(r=>r.st==s).length;
+R.forEach((r,i)=>r.i=i);
+/* 페이지 */
+const PG=[['eli','쉽게 보기 (ELI5)'],['arch','1. 아키텍처 · 흐름도'],['ste','2. 절차 · 범위'],['sig',`3. 신호 ${R.length}개`],['data','4. 성적 · 검증'],['hand','5. 인수인계 · 원칙']];
+$('#nav').innerHTML=PG.map(p=>`<button type="button" data-p="${p[0]}">${p[1]}</button>`).join('')+'<button type="button" id="th" aria-pressed="false">어둡게</button>';
+function page(p,push=1){if(!PG.some(x=>x[0]==p))p='arch';$$('.page').forEach(x=>x.classList.toggle('on',x.id=='p-'+p));$$('#nav [data-p]').forEach(b=>b.dataset.p==p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(push){history.replaceState(null,'','#'+p);scrollTo(0,0)}}
+$$('#nav [data-p]').forEach(b=>b.onclick=()=>page(b.dataset.p));
+$('#th').onclick=()=>{const d=document.documentElement,k=d.dataset.theme!='dark';d.dataset.theme=k?'dark':'';$('#th').setAttribute('aria-pressed',k);$('#th').textContent=k?'밝게':'어둡게'};
+$('#kpis').innerHTML=[['검증한 횟수',D.nv+'번','버린 신호도 기록합니다'],['쓰는 중',n(ST[0])+'개','리포트의 판단에 씁니다'],['참고',n(ST[1])+'개','읽기만 합니다'],['지켜보기',n(ST[2])+'개','월말마다 적습니다'],['후보',n(ST[3])+'개','리포트에 넣지 않았습니다'],['쓰지 않음',n(ST[4])+'개','시험에서 떨어졌습니다']].map((k,i)=>`<div class="kpi k${i-1}"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
+/* 쉽게 보기 */
+const L=H.eli;$('#lead').innerHTML=B(L.lead);$('#flow').innerHTML=L.flow.map(f=>`<div><span class="mute">${f[0]}단계</span><h3>${E(f[1])}</h3><b>${E(f[2])}</b><p>${E(f[3])}</p></div>`).join('');
+$('#ans').innerHTML=L.ans.map(a=>`<div class="${a[1]}"><h3>${E(a[0])}</h3><p>${E(a[2])}</p></div>`).join('');$('#src').innerHTML=dl(L.src);$('#words').innerHTML=dl(L.words);$('#trust').innerHTML=li(L.trust);$('#todo').innerHTML=li(L.todo);
+/* 관련 규칙 줄 */
+const rel=ids=>ids.length?`<p class="lab">관련 신호</p><ul class="rel">${ids.map(i=>`<li>${badge(R[i])}<button type="button" data-go="${i}">${i+1}. ${E(R[i].t)}</button></li>`).join('')}</ul>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){page('sig');one(+b.dataset.go,1)}});
+/* 흐름도 */
+const W=196,G=26,BH=68,RH=112;let V=H.views[0],zoom=1;
+$('#views').innerHTML=H.views.map(v=>`<button type="button" class="btn" data-v="${v.id}">${E(v.name)}</button>`).join('');
+function draw(){const P={},cols=Math.max(...V.boxes.map(b=>b[1]))+1,rows=Math.max(...V.boxes.map(b=>b[2]))+1,w=cols*(W+G)-G+8,h=rows*RH-(RH-BH)+8;V.boxes.forEach(b=>P[b[0]]=[b[1]*(W+G)+4,b[2]*RH+4]);
+  const out={},inn={};const side=(a,b)=>V.id=='gate'&&P[a][0]!=P[b][0];V.edges.forEach(([a,b])=>{if(!side(a,b))(out[a]??=[]).push(b);(inn[b]??=[]).push(a)});for(const k in out)out[k].sort((x,y)=>P[x][0]-P[y][0]);for(const k in inn)inn[k].sort((x,y)=>P[x][0]-P[y][0]);
+  const at=(l,k)=>W*(l.indexOf(k)+1)/(l.length+1);let lines='',txt='';
+  V.edges.forEach(([a,b,t])=>{const [ax,ay]=P[a],[bx,by]=P[b],far=by-ay>RH+1||(ax!=bx&&P[b][0]-ax>W+G+1&&V.id=='gate');let x1,y1,x2,y2,d;
+    if(ay==by||(V.id=='gate'&&ax!=bx)){x1=ax+W;y1=ay+BH/2;x2=bx;y2=by+BH/2+(inn[b].indexOf(a)-(inn[b].length-1)/2)*18;d=`M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2-3} ${y2}`}
+    else if(far&&ax==bx&&V.boxes.some(q=>q[1]*(W+G)+4==ax&&P[q[0]][1]>ay&&P[q[0]][1]<by)){x1=ax+W;y1=ay+BH/2;x2=bx+W;y2=by+BH/2;d=`M${x1} ${y1}C${x1+20} ${y1} ${x2+20} ${y2} ${x2+3} ${y2}`}
+    else{x1=ax+at(out[a],b);y1=ay+BH;x2=bx+at(inn[b],a);y2=by;if(far&&ax!=bx){const gx=(ax>bx?ax:ax+W)+(ax>bx?-G/2:G/2),my=by-(RH-BH)/2;d=`M${x1} ${y1}C${x1} ${y1+24} ${gx} ${y1+12} ${gx} ${y1+46}L${gx} ${my-14}C${gx} ${my+6} ${x2} ${my-4} ${x2} ${y2-3}`;x1=x2=gx;y1=y2=ay+RH+BH/2}else d=`M${x1} ${y1}C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2-3}`}
+    lines+=`<path d="${d}" marker-end="url(#ar)"/>`;if(t)txt+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2+5}">${E(t)}</text>`});
+  $('#vp').innerHTML=`<svg viewBox="0 0 ${w} ${h}" style="width:${w*zoom}px" role="group" aria-label="${E(V.title)}"><defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>${lines}${V.boxes.map(b=>{const [t,s]=b[3].split('\n');return`<foreignObject x="${P[b[0]][0]-4}" y="${P[b[0]][1]-4}" width="${W+8}" height="${BH+8}"><div xmlns="http://www.w3.org/1999/xhtml" style="padding:4px;height:100%"><button type="button" class="box ${b[4]}" data-n="${b[0]}"><b>${E(t)}</b>${s?E(s):''}</button></div></foreignObject>`}).join('')}${txt}</svg>`;
+  $('#vt').textContent=V.title;$('#zp').textContent=Math.round(zoom*100)+'%';$$('.box').forEach(b=>b.onclick=()=>node(b.dataset.n));press('#views button',b=>b.dataset.v==V.id)}
+function node(k){const x=H.nodes[k];press('.box',b=>b.dataset.n==k);$('#node').innerHTML=`<p class="mute" style="margin:0">${E(x.tag)}</p><h2>${E(x.title)}</h2><p>${E(x.what)}</p>`+(x.io?`<p class="lab">들어오는 것 → 나가는 것</p><p>${E(x.io)}</p>`:'')+(x.files?`<p class="lab">관련 파일</p><p><code>${E(x.files)}</code></p>`:'')+(x.warn?`<p class="note"><b>주의:</b> ${E(x.warn)}</p>`:'')+rel(x.rules)}
+function fit(){const c=Math.max(...V.boxes.map(b=>b[1]))+1;zoom=innerWidth<700?1:Math.min(1.15,Math.max(.8,($('#vp').clientWidth-30)/(c*(W+G)-G+8)))}
+function view(id){V=H.views.find(v=>v.id==id);fit();draw();node(V.start)}
+$$('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));const z=k=>{const s=$('.box[aria-pressed=true]')?.dataset.n;zoom=Math.min(1.8,Math.max(.5,zoom+k));draw();press('.box',b=>b.dataset.n==s)};$('#zi').onclick=()=>z(.15);$('#zo').onclick=()=>z(-.15);
+/* 범위 · 절차 */
+$('#scope').innerHTML=D.areas.map(a=>{const rs=R.filter(r=>r.a==a.id);return`<div class="brow"><b>${a.name}<small>${rs.length}개</small></b><div class="chips">${rs.map(r=>`<button type="button" class="chip s${ST.indexOf(r.st)} ${r.st=='쓰는 중'?'':'dim'}" data-go="${r.i}">${E(r.t.replace(/\.$/,''))}</button>`).join('')}</div></div>`}).join('')+`<div class="brow"><b>색의 뜻</b><div class="row">${ST.map((s,i)=>`<span class="st s${i}">${s}</span>`).join('')}</div></div>`;
+const scope=u=>{$('#scope').classList.toggle('used',u);$('#sa').setAttribute('aria-pressed',!u);$('#su').setAttribute('aria-pressed',u)};$('#sa').onclick=()=>scope(false);$('#su').onclick=()=>scope(true);scope(false);
+$('#route').innerHTML=H.steps.map((s,i)=>`<button type="button" data-s="${i}"><small>${i+1}단계</small>${E(s[0])}</button>`).join('');
+const step=i=>{const s=H.steps[i];press('#route button',b=>b.dataset.s==i);$('#step').innerHTML=`<h3>${i+1}단계. ${E(s[1])}</h3><p>까닭: ${E(s[2])}</p><ol class="do">${s[3].map(x=>`<li><span>${E(x[0])}</span>${x[1]?`<small>${E(x[1])}</small>`:''}</li>`).join('')}</ol>`};
+$$('#route button').forEach(b=>b.onclick=()=>step(+b.dataset.s));step(0);
+const tr=(hs,rows)=>rows.map(r=>`<tr>${r.map((c,i)=>`<td data-h="${hs[i]}">${c}</td>`).join('')}</tr>`).join('');
+$('#sch').innerHTML=tr(['시각','하는 일','텔레그램'],H.schedule.map(r=>r.map(E)));
+/* 신호 하나씩 */
+const bars=h=>`<div class="hit"><span>이 신호</span><i style="--w:${h[0]}%;--c:var(--main)"></i><b>${h[0]}개</b><span>아무 종목</span><i style="--w:${h[1]}%;--c:var(--mute)"></i><b>${h[1]}개</b></div>`,RG={bull:'상승장',crab:'횡보장',bear:'하락장'};
+$('#list').innerHTML=D.areas.map(a=>`<h3>${a.name}: ${a.ask}</h3>`+R.filter(r=>r.a==a.id).map(r=>`<button type="button" data-r="${r.i}"><i>${r.i+1}</i><span>${E(r.t)}</span>${badge(r)}</button>`).join('')).join('');
+function one(i,go){const r=R[i],h=r.heads||['앞 기간','최근 기간'],ul=(t,x)=>x&&x.length?`<p class="lab">${t}</p><ul>${li(x)}</ul>`:'';press('#list button',b=>b.dataset.r==i);
+  $('#one').innerHTML=`<div class="row">${badge(r)}<span class="mute">${r.reg.length==3?'모든 시장':r.reg.map(k=>RG[k]).join(', ')}</span></div><h2 style="margin-top:8px">${i+1}. ${E(r.t)}</h2><p class="why">${E(r.why)}</p>`+ul(r.a=='drop'?'시험한 결과':'할 일',r.do)+ul('조심할 것',r.no)
+  +(r.num?`<table style="margin-top:14px"><thead><tr><th>무엇을 쟀습니까?</th><th>${h[0]}</th><th>${h[1]}</th></tr></thead><tbody>${r.num.map(n=>`<tr><td>${E(n[0])}</td><td class="nw"><b>${E(n[1])}</b></td><td class="nw"><b>${E(n[2])}</b></td></tr>`).join('')}</tbody></table>`:'')
+  +(r.hit?`<p class="lab">종목 100개 중 ${r.a=='buy'?'평균보다 나은':'평균보다 뒤처진'} 종목</p>`+bars(r.hit):'')
+  +(r.cases?`<p class="lab">과거의 예</p><div class="row" style="margin-bottom:8px"><button type="button" class="btn" data-c="0">맞은 예</button><button type="button" class="btn" data-c="1">틀린 예</button></div><div class="ex" id="ex"></div>`:'')
+  +`<p class="at">등급: ${E(r.grade)}. 기록: ${E(r.ref)}.${r.code?` 코드: ${E(r.code)}`:''}</p>`;
+  if(r.cases){const ex=m=>{press('#one [data-c]',b=>b.dataset.c==m);$('#ex').innerHTML=`<dl>${dl(r.cases[m].facts)}</dl><p>${E(r.cases[m].end)}</p>`};$$('#one [data-c]').forEach(b=>b.onclick=()=>ex(+b.dataset.c));ex(0)}
+  $('#one').scrollTop=0;if(go)innerWidth<=1000?$('#one').scrollIntoView():$(`#list [data-r="${i}"]`).scrollIntoView({block:'center'})}
+$$('#list button').forEach(b=>b.onclick=()=>{one(+b.dataset.r);if(innerWidth<=1000)$('#one').scrollIntoView()});one(0);
+/* 성적표 */
+$('#ver').innerHTML=H.verify.map(v=>`<div><span class="mute">${E(v[0])}</span><b class="big">${E(v[1])}</b><p>${E(v[2])}</p></div>`).join('');
+$('#fa').innerHTML='<option value="">모든 종류</option>'+D.areas.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');$('#fs').innerHTML='<option value="">모든 상태</option>'+ST.map(s=>`<option>${s}</option>`).join('');
+function tab(){const q=$('#fq').value.trim().toLowerCase(),a=$('#fa').value,s=$('#fs').value,g=$('#fr').value,rs=R.filter(r=>(!a||r.a==a)&&(!s||r.st==s)&&(!g||r.reg.includes(g))&&(!q||JSON.stringify([r.t,r.why,r.do,r.no,r.ref]).toLowerCase().includes(q)));
+  $('#fc').textContent=rs.length?`${rs.length}개를 보여 줍니다. 값은 평균과 비교한 결과이거나 거래한 결과입니다. 신호를 누르면 무엇을 쟀는지 나옵니다.`:'맞는 신호가 없습니다. 다른 낱말을 쓰세요.';
+  $('#tab').innerHTML=tr(['번호','신호','상태','앞 기간','최근 기간','등급','기록'],rs.map(r=>{const v=r.num&&!r.heads?r.num[0]:null;return[r.i+1,`<button type="button" class="link" data-go="${r.i}">${E(r.t)}</button>`,badge(r),`<b class="nw">${v?E(v[1]):'–'}</b>`,`<b class="nw">${v?E(v[2]):'–'}</b>`,E(r.grade),E(r.ref)]}))}
+['#fq','#fa','#fs','#fr'].forEach(k=>$(k).oninput=tab);tab();
+$('#hits').innerHTML=[['피하기','avoid','평균보다 뒤처진 종목'],['사기','buy','평균보다 나은 종목']].map(([t,a,w])=>`<div><h3>${t}: ${w}</h3>${R.filter(r=>r.a==a&&r.hit).map(r=>`<p class="lab">${r.i+1}. ${E(r.t)}</p>`+bars(r.hit)).join('')}</div>`).join('');
+/* 인수인계 */
+$('#state').innerHTML=tr(['상태','내용','때'],H.state.map(r=>[`<b class="nw">${E(r[0])}</b>`,E(r[1]),`<span class="nw">${E(r[2])}</span>`]));$('#prin').innerHTML=H.principles.map((p,i)=>`<div><b>${i+1}. ${E(p[0])}</b><p>${E(p[1])}</p></div>`).join('');
+$('#files').innerHTML=tr(['파일','하는 일'],H.files.map(f=>[`<code>${E(f[0])}</code>`,E(f[1])]));$('#cmd').textContent=H.commands;$('#day').textContent=D.day;
+page(location.hash.slice(1)||'eli',0);
+const first=()=>{fit();draw();node(V.start)},ob=new ResizeObserver(e=>{if(e[0].contentRect.width&&!ob.done){ob.done=1;first()}});ob.observe($('#vp'));first();
+</script></body></html>

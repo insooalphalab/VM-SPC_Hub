@@ -12,7 +12,7 @@ from datetime import date as _date
 
 from board_parts import HERE, alert_line, arrow, badge, candles, esc, heat_row, page, pct, range_bar, sgn, won
 from art_img import art, coins, css as art_css, gate_scene, load_scene, sea_scene, theme_icon
-from report_data import FLOW_WARN_TAIL, _md, _r, absorb_note, data_warning, flow_warn, holding_state
+from report_data import DEEP_TAIL, FLOW_WARN_TAIL, KIND_WORD, _md, _r, absorb_note, regime_kind, data_warning, flow_warn, holding_state
 from report_words import (HOT_SHARE, _ck_contrib, _ck_move, _hold_word, _hot_share, _soxx, _tg_signals, _tg_us, _trim, _trim_html,
                           _weekly_themes, kr_day, us_signals)
 from signal_log import live_stats
@@ -77,8 +77,12 @@ def cautions(r: dict) -> list[dict]:
             out.append({"name": h["name"], "who": who, "head": "이탈일 외인·기관 매도", "ok": True, "flow": True, "sub": [f"{a.split()[0]} · {b}"]})
         if r["slot"] == "pm":
             W, _ = flow_warn(h, r["date"])
-            if W:
-                f = h["flow"]
+            f = h.get("flow") or {}
+            if W and (k := regime_kind(h)) in KIND_WORD:
+                out.append({"name": h["name"], "who": who, "head": KIND_WORD[k],
+                            "ok": True, "flow": True, "sub": [f"밤사이 20일 {pct(f['regime']['night20'] * 100, 0)}", "이후 20일 시장보다 약한 경향"] if k == "night" else
+                            [f"1년 최저가 뒤 {f['regime']['lowdays']}거래일 · 거래대금 큰 종목", "이후 60일 시장보다 약한 경향"]})
+            if W and f.get("pension_flag"):
                 out.append({"name": h["name"], "who": who, "head": "연기금 연속 매수",
                             "ok": True, "flow": True, "sub": [f"연기금 {f['pension_streak']}일 연속", FLOW_WARN_TAIL]})
     return out
@@ -222,6 +226,8 @@ def _hold_detail(h: dict, s: dict) -> str:
         p = c["pbr_pct"] * 100
         o += f'<div class="wide">PBR {c["pbr"]:.2f} · 자기 5년 중 {p:.0f}%{range_bar(p, 326, marks=(80,))}</div>'
     ab, w = absorb_note(h)
+    if regime_kind(h) == "deep":
+        o += f'<div class="ev">많이 빠지고 기관이 판 종목 — {DEEP_TAIL}</div>'
     ev = ([ab] if ab and not w else []) + list(f.get("events", [])) + ([f'작년 {f["prelim_ly"]} 잠정실적'] if f.get("prelim_ly") else [])
     return o + (f'<div class="ev">{esc(" · ".join(ev))}</div>' if ev else "")
 

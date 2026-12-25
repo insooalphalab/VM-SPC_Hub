@@ -51,6 +51,21 @@ def _add_facts(holdings: list[dict], day: str, problems: list[str]) -> dict:
     return hfacts
 
 
+def _regime_flags(state: str, codes: list[str], day: str, problems: list[str]) -> dict:
+    """그 장세의 신호만 — 하락장 다 · 나(9.361), 상승장 바(9.362). 횡보 · 전환은 없음."""
+    import regime_flags as rf
+    f = {"하락장": rf.compute, "상승장": rf.compute_up}.get(state)
+    if f is None:
+        return {}
+    try:
+        b = f(codes, day)
+    except Exception as ex:
+        b = {"codes": {}, "note": f"실패: {ex}"}
+    if "note" in b:
+        problems.append(f"regime_flags: {b['note']}")
+    return b["codes"]
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     market, screen, holds, mass_days = load("market.json"), load("screen.json"), load("summary.json"), load("mass_days.json")
@@ -87,8 +102,11 @@ def main() -> int:
     except Exception as ex:   # 표시가 빠질 뿐 정리본은 낸다
         fflags = {"short_date": None, "short_n": 0, "codes": {}}
         problems.append(f"flow_flags 실패: {ex}")
+    rg = _regime_flags(market["state"], [h["code"] for h in holdings], day, problems)
     for h in holdings:
         h["flow"] = fflags["codes"].get(h["code"], {})
+        if h["code"] in rg:
+            h["flow"]["regime"] = rg[h["code"]]
         if h["flow"].get("flow_date") not in (None, day):
             problems.append(f"{h['name']} 투자자별 기준일 {h['flow']['flow_date']}")
     hfacts = _add_facts(holdings, day, problems)
@@ -150,7 +168,7 @@ def main() -> int:
              "value": "holdings.json", "grade": "서술", "ref": "", "link": ""},
             {"key": "flow_flags", "title": "보유 · 관심 수급 표시(값은 holdings.json 종목별 flow)", "text": flag_txt,
              "value": {"short_date": fflags["short_date"], "short_n": fflags["short_n"], "flagged": flagged},
-             "grade": "서술", "ref": "9.322 · 9.325 · 9.326", "link": ""},
+             "grade": "서술", "ref": "9.322 · 9.325 · 9.326 · 9.361 · 9.362", "link": ""},
             {"key": "flows", "title": f"코스피 투자자별 순매수({flow_day}, 억 원)", "text": flow_txt, "value": flows,
              "grade": "참고", "ref": "9.15", "link": ""},
             {"key": "themes", "title": "테마 흐름(평균 등락 · 지속)", "text": theme_txt, "value": "themes.json",

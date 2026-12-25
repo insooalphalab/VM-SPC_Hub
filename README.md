@@ -88,6 +88,7 @@ VM-Hub/
 ```powershell
 python -X utf8 "$HOME\.claude\skills\code-check\scripts\check.py" run   # 연결 점검 + tests\
 python -X utf8 1_core\board_check.py        # 보내는 화면(휴대폰 폭 셋)
+python -X utf8 docs\build_signal_rules.py   # 신호 규칙 설명 화면 다시 만들기
 python -X utf8 docs\build_code_map.py       # 코드 지도 다시 만들기
 ```
 
@@ -96,6 +97,8 @@ python -X utf8 docs\build_code_map.py       # 코드 지도 다시 만들기
 | 문서 | 내용 |
 |---|---|
 | `docs\검증기록.md` | 허브와 관련된 검증 결과 한 줄 요약(9.277 – ), 다음 번호 |
+| `docs\신호규칙.md` | 신호 규칙을 넘겨받는 사람이 먼저 읽는 글(상태 · 받아들이는 기준 · 고치는 차례) |
+| `docs\신호_아키텍처.html` | 신호 아키텍처 화면(쉽게 보기 · 흐름도 · 절차 · 신호 하나씩 · 성적 · 원칙) — `signal_rules_data.py` · `signal_hub_data.py`에서 만듦. 목록은 `신호규칙_목록.md` |
 | `docs\코드지도.html` | 저장소 전체 구조도 — 한눈에 · 관계도 · 매일 도는 순서 · 꼬인 곳 |
 | `docs\코드점검_2026-12-23.md` | 코드 점검과 정리 기록 |
 | `exchange\README.md` | 역할끼리 주고받는 파일 형식 |

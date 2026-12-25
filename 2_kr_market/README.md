@@ -14,6 +14,7 @@
   theme_flow.py          테마 돈의 흐름 계산
   theme_extra.py         넓힘 종목 일봉 · 상장주식수(KIS)
   flow_flags.py          보유 · 관심 수급 표시
+  regime_flags.py          장세별 신호 세 가지(9.361 · 9.362)
   holding_facts.py       보유 · 관심 사실 값 · 묶음
   holding_risk.py        한 달 범위 · 실질 종목 수(직접 실행 = 채점)
   kr_calendar.py         국내 개장일 달력(KIS)
@@ -36,6 +37,7 @@
 | `theme_map.py` → `theme_map.json` | 상관으로 묶은 상위군 소속표 | hub_month 분기 말 |
 | `theme_flow.py` | `themes.json` `flow`(거래대금 가중 등락 · 몫 · 시총 층 · 히트맵) | export가 import |
 | `theme_extra.py` | 넓힘 종목 일봉 → `data\theme_extra\`, 상장주식수 → `data\theme_shares.csv`(30일마다) | hub_pm |
+| `regime_flags.py` | `flow.regime`: 하락장(밤사이 오름 ∧ 개인 매도 · 많이 빠짐 ∧ 기관 매도), 상승장(1년 최저가 뒤 얼마 안 됨 ∧ 거래대금 큼) | export가 import |
 | `flow_flags.py` | `holdings.json` 종목별 `flow`(연기금 · 기관 · 공매도 · 매물대) | export가 import |
 | `holding_facts.py` | `holdings.json` `facts` · `groups` | export가 import |
 | `holding_risk.py` | `facts.month` · `basket` | `holding_facts.py`가 import |
