@@ -16,6 +16,7 @@ exchange/
 |---|---|---|
 | `2_kr_market\kr_calendar.json` | 2_kr `kr_calendar.py` | 국내 날짜 → 개장 여부(KIS 휴장일조회 캐시) |
 | `2_kr_market\vkospi.csv` | 2_kr `vkospi.py` | VKOSPI 일별(2003 – 누적, 원자료 — 날짜 폴더처럼 지우면 안 됨) |
+| `4_macro\asset_mix.json` | 4_macro `asset_mix.py`(hub_pm) | 4등분과 코스피 보유의 올해 · 1년 고점 대비 성과(마감 리포트 참고 칸) |
 
 날짜 폴더 안 파일 이름(지금 실제로 나오는 것):
 

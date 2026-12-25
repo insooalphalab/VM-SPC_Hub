@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from datetime import date as _date
 
-from board_parts import HERE, alert_line, arrow, badge, candles, esc, heat_row, page, pct, range_bar, sgn, won
+from board_parts import HERE, alert_line, arrow, badge, candles, esc, heat_row, mix_compare, page, pct, range_bar, sgn, won
 from art_img import art, coins, css as art_css, gate_scene, load_scene, sea_scene, theme_icon
 from report_data import DEEP_TAIL, FLOW_WARN_TAIL, KIND_WORD, _md, _r, absorb_note, regime_kind, data_warning, flow_warn, holding_state
 from report_words import (HOT_SHARE, _ck_contrib, _ck_move, _hold_word, _hot_share, _soxx, _tg_signals, _tg_us, _trim, _trim_html,
@@ -432,6 +432,7 @@ GLOSSARY = [
     ("한 달 범위", "20거래일 뒤 종가가 10번 중 8번 머무는 폭. 방향이 아니라 크기다. 2021 – 2026년 848종목 채점에서 79.7%가 안에 들었고, 크게 움직인 2026년은 76%."),
     ("n종목처럼", "같은 금액으로 나눠 가졌을 때 실제로 위험이 나뉜 종목 수. 1에 가까우면 한 종목에 몰아 산 것과 비슷하다."),
     ("돈이 몰린 곳", "그 묶음이 전체 거래대금에서 차지하는 몫 ÷ 평소 몫. 이후 방향을 말해 주지는 않는다."),
+    ("4등분", "코스피 · 미국 주식 · 미국 국채 · 금을 25%씩 원화로 사고 해마다 다시 맞춘 경우. 코스피 보유보다 덜 흔들리고 덜 빠졌지만 더 버는 방법은 아니다. 세금 · 비용은 빼지 않았다."),
 ]
 GLOSSARY_AM = [("매크로 부담", "금리 · 신용 · 환율 등 체크 항목의 흐름을 0 – 100으로 모은 값. 낮을수록 좋다."),
                ("유동성 · 신용", "점이 오른쪽일수록 최근 1년 중 위험한 쪽. 노란 점이 경보.")]
@@ -480,7 +481,7 @@ def body(r: dict, made: str) -> str:
         parts = [_alerts(r), _us(r, "밤사이 미국"), _signals(r), _gate(r, f"어제 국내 · {_md(_kr_date(r))}"), _hold(r), _sectors(r),
                  _themes(r, "어제 국내 테마"), _money(r), _news(r), _foreign(r), _burden(r), _liquidity(r)]
     else:
-        parts = [_alerts(r), _gate(r), _hold(r), _watch(r), _themes(r), _money(r), _us(r), _news(r), _signals(r)]
+        parts = [_alerts(r), _gate(r), _hold(r), _watch(r), _themes(r), _money(r), _us(r), _news(r), _signals(r), mix_compare(r.get("asset_mix"))]
     foot = (f"<footer>국내 {_md(_kr_date(r))} 종가 · {made} 생성 · 투자자별 값은 잠정치일 수 있음<br>"
             "목표가 · 실적 · 투자자별 누적 등은 PC의 전체 자료 파일에 있음</footer>")
     return _trim_html("<main>" + _header(r) + "".join(parts) + _folds(r) + foot + "</main>")

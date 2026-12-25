@@ -11,6 +11,7 @@ import copy
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import board
@@ -64,17 +65,23 @@ def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(td)
         out.mkdir(parents=True, exist_ok=True)
-        for name, r in cases().items():
+
+        def one(item: tuple[str, dict]) -> tuple[int, str]:
+            name, r = item
             f = out / f"{name}.html"
             f.write_text(board.render_board(r, "00:00"), encoding="utf-8")
             card = board.make_card(r, out / f"{name}_카드.png")
             ok = bool(card) and not card["overflow"]
-            bad += not ok
-            print(f"{name}: 카드 {'정상' if ok else '넘침 또는 실패 ' + str(card)}")
+            n, msg = int(not ok), f"{name}: 카드 {'정상' if ok else '넘침 또는 실패 ' + str(card)}"
             if SKILL.exists():
                 p = subprocess.run([sys.executable, "-X", "utf8", "-I", str(SKILL), str(f), "--for", "phone"], capture_output=True, text=True, encoding="utf-8")
-                bad += p.returncode != 0
-                print("   " + (p.stdout or p.stderr).strip().replace("\n", "\n   "))
+                n += p.returncode != 0
+                msg += "\n   " + (p.stdout or p.stderr).strip().replace("\n", "\n   ")
+            return n, msg
+        with ThreadPoolExecutor(3) as pool:            # 경우마다 따로 떨어진 일이라 셋씩 함께
+            for n, msg in pool.map(one, cases().items()):
+                bad += n
+                print(msg, flush=True)
     print("모두 정상" if not bad else f"{bad}곳 확인 필요")
     return 1 if bad else 0
 

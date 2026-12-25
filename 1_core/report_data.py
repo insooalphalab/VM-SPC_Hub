@@ -121,6 +121,13 @@ def data_warning(r: dict) -> str:
     return ("⚠ " + " — ".join(msg) + " (일부 내용이 전날 기준일 수 있음)") if msg else ""
 
 
+def _asset_mix(target: str) -> dict:
+    """4등분 · 코스피 보유 비교(4_macro asset_mix.json). 그날 계산한 값이 아니면 싣지 않는다."""
+    f = EXCHANGE / "4_macro" / "asset_mix.json"
+    m = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return m if m.get("date") == target else {}
+
+
 def build(target: str, slot: str, weekend: bool = False, send: str | None = None) -> dict:
     """weekend = 월요일 주말 정리판 — send(발송일, 기본 오늘)까지의 뉴스 · 매크로를 읽는다."""
     send = send or (_date.today().isoformat() if weekend else (_next_day(target) if slot == "am" else target))
@@ -159,6 +166,7 @@ def build(target: str, slot: str, weekend: bool = False, send: str | None = None
         out["basket"] = hj.get("basket")
         fl = kr["_items"].get("flows")
         out["flows"] = fl["text"] if fl else ""
+    out["asset_mix"] = _asset_mix(target) if slot == "pm" else {}
     # 테마 흐름(참고) — 가격은 2 국내 themes.json, 뉴스 언급은 5 뉴스 theme_news
     out["themes"] = (_side(kr, "themes.json") or {}) if kr else {}
     out["money_map"] = (_side(kr, "money_map.json") or {}) if kr else {}       # 거래대금 지도(2026-11-30)

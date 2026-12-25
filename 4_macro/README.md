@@ -14,6 +14,7 @@
   checklist.py               매크로 체크리스트 · 부담 점수 계산(항목표 checklist_items.py · 풀이 말 checklist_words.py)
   liquidity_monitor.py       유동성 · 신용 모니터 · 국내 상태 줄
   foreign_view.py            외국인 시선 숫자(해설 단계 foreign_story.py)
+  asset_mix.py               4등분 · 코스피 보유 비교(hub_pm이 부름, 마감 리포트 참고 칸)
   bond_foreign.py            외국인 원화 채권 순매수
   data/                      원자료(git 제외 — 아래 표)
   .env                       FRED · ECOS · 관세청 키(비밀 — 커밋 금지)

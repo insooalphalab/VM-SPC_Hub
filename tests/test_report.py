@@ -107,6 +107,24 @@ class RealReport(unittest.TestCase):
                     self.assertEqual(h.count("<details"), h.count("</details>"))
 
 
+class AssetMix(unittest.TestCase):
+    def test_yearly_rebalance_and_one_day_lag(self):
+        import asset_mix as A
+        d = pd.to_datetime(["2025-12-29", "2025-12-30", "2026-01-02", "2026-01-05"])
+        p = pd.DataFrame({"kr": [1, 2, 2, 4.0], "us": [1, 1, 1, 1.0], "bond": [1, 1, 1, 1.0], "gold": [1, 1, 1, 1.0]}, d)
+        # 2025년 +25%, 다시 맞춘 뒤 코스피가 두 배 → 또 +25% (맞추지 않았다면 1.75)
+        self.assertAlmostEqual(A.mix(p).iloc[-1], 1.25 ** 2)
+        us = pd.DataFrame({"us": [1, 2.0], "bond": [1, 1.0], "gold": [1, 1.0]}, d[2:])
+        t = A.table(pd.Series([1, 1.0], pd.to_datetime(["2026-01-05", "2026-01-06"])), us, pd.Series([1000, 1000.0], d[2:]))
+        self.assertEqual(t["us"].tolist(), [1000, 2000])       # 1/5 미국 종가는 1/6에 안다
+
+    def test_old_value_is_left_out(self):
+        import board_parts
+        import report_data as D
+        self.assertEqual(D._asset_mix("1999-01-04"), {})
+        self.assertEqual(board_parts.mix_compare({}), "")
+
+
 class FarHigh(unittest.TestCase):
     def test_note_only_in_uptrend_and_below_half(self):
         from report_data import far_high_note

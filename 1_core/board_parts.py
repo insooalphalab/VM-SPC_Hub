@@ -39,6 +39,16 @@ def badge(ok: bool) -> str:
     return f'<span class="bd ok">{art("guard", 16)}검증됨</span>' if ok else '<span class="bd ref">참고</span>'
 
 
+def mix_compare(m: dict) -> str:
+    """네 자산 4등분과 코스피 보유의 성과 비교(2026-12-25 사용자, 참고) — 지금 숫자만, 판단 · 전망 없음. 값은 4_macro asset_mix.json."""
+    if not m:
+        return ""
+    row = lambda name, k: (f'<div class="s"><span>{name}</span><span><b>4등분 <i class="{sgn(m["mix"][k])}">{pct(m["mix"][k])}</i></b><br>'
+                           f'코스피 보유 <i class="{sgn(m["kospi"][k])}">{pct(m["kospi"][k])}</i></span></div>')
+    return (f'<div class="rf mx"><h2><span class="ht">{art("case", 32)}나눠 담기 비교</span>{badge(False)}</h2>'
+            + row("올해", "ytd") + row("1년 고점 대비", "peak") + "</div>")
+
+
 def alert_line(name: str, chart: dict, track: dict, now: float, w: int = 358, h: int = 136) -> str:
     """청산 사건이 난 종목의 값 흐름 + 손절선 · 목표선. 손절선 아래로 내려간 구간을 채워 '닿음'을 눈으로 보여 준다."""
     from datetime import date

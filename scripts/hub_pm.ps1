@@ -73,6 +73,8 @@ Run-Step "2_kr_market theme extra"  (Join-Path $hub "2_kr_market") "theme_extra.
 Run-Step "2_kr_market retail etf"   (Join-Path $hub "2_kr_market") "retail_etf.py" | Out-Null
 # 코스피200 선물 투자자별 순매수(2026-10-21 사용자 가설 — 선물 · 현물 흐름 비교). KIS가 그날 값만 줘서 매일 쌓음. 15:50 뒤 · 휴장일 아님만 기록, 실패해도 0
 Run-Step "2_kr_market futures investor" (Join-Path $hub "2_kr_market") "futures_investor.py" | Out-Null
+# 4등분(코스피 · 미국 주식 · 미국 국채 · 금)과 코스피 보유 비교(2026-12-25 사용자) — 마감 리포트 참고 칸. 위에서 받은 KODEX 200 일봉을 읽음
+Run-Step "4_macro asset mix"        (Join-Path $hub "4_macro") "asset_mix.py" | Out-Null
 
 # 2) 정리본
 Run-Step "2_kr_market export" (Join-Path $hub "2_kr_market") "export_exchange.py" | Out-Null

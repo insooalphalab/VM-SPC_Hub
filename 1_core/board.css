@@ -177,6 +177,9 @@ details.h:first-of-type{border-top:0}
 .mc b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
 .rf .s span{color:var(--mut)}
 .rf .s b{font-weight:700}
+.mx i{font-style:normal;color:var(--mut)}
+.mx i.u{color:var(--up)}
+.mx i.d{color:var(--dn)}
 .big2 small{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lq .nm{font-weight:600;line-height:1.25}
